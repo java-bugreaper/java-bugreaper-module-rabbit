@@ -27,14 +27,14 @@ repositories {
 }
 
 dependencies {
-    api 'io.gitlab.ambu550:bugreaper-core:0.0.6-rc2'
+    api 'io.gitlab.ambu550:bugreaper-core:0.0.7'
 
     api 'com.rabbitmq:amqp-client:5.25.0'
 
     implementation 'org.apiguardian:apiguardian-api:1.1.2'
 
     testImplementation 'org.testcontainers:rabbitmq:1.20.6'
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.12.2'
+
 }
 
 test {

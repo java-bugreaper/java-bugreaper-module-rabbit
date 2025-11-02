@@ -43,7 +43,6 @@ public abstract class RabbitAbstract {
      */
     protected int awaitMs = 2000;
 
-
     /**
      * default max ms for consumer
      */

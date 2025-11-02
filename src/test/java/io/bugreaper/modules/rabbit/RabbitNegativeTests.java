@@ -1,0 +1,133 @@
+package io.bugreaper.modules.rabbit;
+
+import io.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
+import io.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
+import org.awaitility.core.ConditionTimeoutException;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.StringContains;
+import org.junit.jupiter.api.Test;
+import testcontainers.RabbitMqSetup;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.testcontainers.utility.Base58.randomString;
+
+
+class RabbitNegativeTests {
+
+    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
+
+    @Test
+    void tryDeclareLongQueue() {
+
+        final String queue = randomString(256);
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.declareQueue(queue));
+
+        assertEquals("Failed to declare Queue",
+                exception.getMessage(),
+                "Exception on long name for queue error");
+    }
+
+    @Test
+    void tryPurgeAbsentQueue() {
+
+        final String queue = "ABSENT_QUEUE";
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.purgeQueue(queue));
+
+        assertEquals("Failed to purge Queue: "  + queue,
+                exception.getMessage(),
+                "Exception on purge absent queue error");
+    }
+
+    @Test
+    void connectionErrorTest() {
+        final Rabbit rabbitBroken = new Rabbit("someHost", 999, "us", "pa");
+
+        Throwable exception = assertThrows(RabbitHelperConnectException.class, () ->
+                rabbitBroken.declareQueue("test"));
+
+        assertEquals("RabbitMq connection error",
+                exception.getMessage(),
+                "RabbitMq connection error exception");
+    }
+
+    @Test
+    void tryGrabMessageButCountIsZero() {
+
+        final String queue = "grab_empty";
+        rabbit.declareQueue(queue);
+
+        Throwable exception = assertThrows(ConditionTimeoutException.class, () ->
+                rabbit.grabMessagesFromQueue(queue));
+
+        MatcherAssert.assertThat(
+                "Exception on grab message from empty queue",
+                exception.getMessage(),
+                StringContains.containsString("Queue <grab_empty> expected to be not empty but has no messages ==> expected: not equal but was: <0> within 2 seconds"));
+    }
+
+    @Test
+    void tryGrabMessageFromMotExistingQueue() {
+
+        final String queue = "not_exist";
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.grabMessagesFromQueue(queue));
+
+        assertEquals("Failed to interact with Queue: not_exist",
+                exception.getMessage(),
+                "Exception on grab message from not existing queue");
+    }
+
+    @Test
+    void tryBindQueueToDeletedExchange() {
+
+        final String queue = "bind_queue_1";
+        final String exchange = "bind_ex_1";
+
+        rabbit.declareExchange("bind_ex_1", "direct");
+        rabbit.deleteExchange(exchange);
+        rabbit.declareQueue(queue);
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.bindQueue(queue, exchange, "test_key"));
+
+        assertEquals("Failed to bind Queue: " + queue,
+                exception.getMessage(),
+                "Exception on grab message from empty queue");
+    }
+
+    @Test
+    void tryToCountMessagesFromDeletedQueue() {
+
+        final String queue = "deleted_queue";
+
+        rabbit.declareQueue(queue);
+        rabbit.deleteQueue(queue);
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.getNumberOfMessagesInQueue(queue));
+
+        assertEquals("Failed to interact with Queue: deleted_queue",
+                exception.getMessage(),
+                "Exception on get from deleted queue");
+    }
+
+    @Test
+    void tryDeclareExchangeException() {
+
+        final String exchange = "wrong_exception";
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.declareExchange(exchange, "wrong"));
+
+        assertEquals("Failed to declare Exchange: wrong_exception",
+                exception.getMessage(),
+                "Exception on declare Exchange error");
+    }
+
+}

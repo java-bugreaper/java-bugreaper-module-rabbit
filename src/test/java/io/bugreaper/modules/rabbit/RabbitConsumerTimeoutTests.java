@@ -1,0 +1,36 @@
+package io.bugreaper.modules.rabbit;
+
+import io.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
+import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.StringContains;
+import org.junit.jupiter.api.Test;
+import testcontainers.RabbitMqSetup;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+
+class RabbitConsumerTimeoutTests {
+
+    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit().withConsumerTimeoutMs(2).withMaxConsumeMessages(100);
+
+
+    @Test
+    void consumerTimeoutTest() {
+
+        final String queue = "count_time";
+        rabbit.declareQueue(queue);
+
+        for (int i = 0; i < 100; i++) {
+            rabbit.pushToQueue(queue, "test");
+        }
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.grabMessagesFromQueue(queue));
+
+        MatcherAssert.assertThat(
+                "Exception on grab queue by consumer timeout",
+                exception.getMessage(),
+                StringContains.containsString("Consuming stopped, time limit reached: 2 milliseconds (use withConsumerTimeoutMs if need)"));
+    }
+
+}

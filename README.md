@@ -26,6 +26,6 @@ for interact with the RabbitMQ
 ### Dependencies
 | Lib                                                                                   | Version   | Description          |
 |---------------------------------------------------------------------------------------|-----------|----------------------|
-| [bugreaper-core](https://mvnrepository.com/artifact/io.gitlab.ambu550/bugreaper-core) | 0.0.6-rc2 | bugreaper CORE       |
+| [bugreaper-core](https://mvnrepository.com/artifact/io.gitlab.ambu550/bugreaper-core) | 0.0.8-rc2 | bugreaper CORE       |
 | [RabbitMQ](https://mvnrepository.com/artifact/com.rabbitmq/amqp-client)               | 5.21.0    | RabbitMQ Java client |
 

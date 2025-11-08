@@ -46,11 +46,11 @@ void test() {
     
     // list can be asserted by chain
     rabbit.grabMessagesFromQueue(defaultQueue)
-            .testInLIst(elementsCountInList(3))
-            .testInLIst(stringContainsInList("test_text2"))
-            .testInLIst(stringContainsInList("text1"))
-            .testInLIst(jsonEqualsInList(Path.of("testdata/test1.json")))
-            .testInLIst(jsonContainsInList(Path.of("testdata/test2.json")));
+            .verifyInList(hasExactCount(3))
+            .verifyInList(stringEqual("test_text2"))
+            .verifyInList(stringContains("text1"))
+            .verifyInList(jsonEqual(Path.of("testdata/test1.json")))
+            .verifyInList(jsonContains(Path.of("testdata/test2.json")));
 }
 ```
 

@@ -26,13 +26,13 @@ class RabbitMultipleTests {
         rabbit.pushToQueue(queue, "test_message2");
 
         rabbit.grabMessagesFromQueue(queue)
-                .testInLIst(stringEqualsInList("test_message2"))
-                .testInLIst(stringContainsInList("test_"))
-                .testInLIst(customStringMatcherInList(is("test_message2")))
-                .testInLIst(customStringMatcherInList(matchesRegex("...._message.")))
-                .testInLIst(customStringMatcherInList(startsWithIgnoringCase("TEST")))
-                .testInLIst(customStringMatcherInList(stringContainsInOrder("test", "message")))
-                .testInLIst(customStringMatcherInList(containsString("test_message")));
+                .verifyInList(stringEqual("test_message2"))
+                .verifyInList(stringContains("test_"))
+                .verifyInList(stringMatchesCustom(is("test_message2")))
+                .verifyInList(stringMatchesCustom(matchesRegex("...._message.")))
+                .verifyInList(stringMatchesCustom(startsWithIgnoringCase("TEST")))
+                .verifyInList(stringMatchesCustom(stringContainsInOrder("test", "message")))
+                .verifyInList(stringMatchesCustom(containsString("test_message")));
     }
 
     @Test
@@ -63,7 +63,7 @@ class RabbitMultipleTests {
                 not test""");
 
         rabbitTree.grabMessagesFromQueue(queue)
-                .testInLIst(jsonEqualsInList(Path.of("testdata/json_14.json")));
+                .verifyInList(jsonEqual(Path.of("testdata/json_14.json")));
     }
 
     @Test
@@ -81,7 +81,7 @@ class RabbitMultipleTests {
                 {"status": 13, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .testInLIst(jsonContainsInList(Path.of("testdata/json_13.json")));
+                .verifyInList(jsonContains(Path.of("testdata/json_13.json")));
 
     }
 
@@ -114,7 +114,7 @@ class RabbitMultipleTests {
         rabbit.pushToQueue(queue, "2");
 
         rabbit.grabMessagesFromQueue(queue)
-                .testInLIst(elementsCountInList(2));
+                .verifyInList(hasExactCount(2));
 
         rabbit.pushToQueue(queue, "3");
 
@@ -138,7 +138,7 @@ class RabbitMultipleTests {
                 {"status": 13, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .testInLIst(jsonSchemaCheckInList("""
+                .verifyInList(jsonMatchesSchema("""
             {
                 "type": "object",
                 "properties": {
@@ -162,7 +162,7 @@ class RabbitMultipleTests {
                 {"status": 11, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .testInLIst(isJsonType());
+                .verifyInList(isJsonType());
     }
 
     @Test
@@ -175,10 +175,10 @@ class RabbitMultipleTests {
         rabbitOne.pushToQueue(queue, "dummy2");
 
         rabbitOne.readMessagesFromQueue(queue)
-                .testInLIst(elementsCountInList(2));
+                .verifyInList(hasExactCount(2));
 
         rabbitOne.readMessagesFromQueue(queue)
-                .testInLIst(elementsCountInList(2));
+                .verifyInList(hasExactCount(2));
     }
 
     @Test
@@ -191,8 +191,8 @@ class RabbitMultipleTests {
         rabbitOne.pushToQueue(queue, "dummy2");
 
         rabbitOne.grabMessagesFromQueue(queue)
-                .testInLIst(elementsCountInList(1))
-                .testInLIst(stringEqualsInList("dummy2"));
+                .verifyInList(hasExactCount(1))
+                .verifyInList(stringEqual("dummy2"));
 
         rabbitOne.seeQueueIsEmpty(queue);
     }
@@ -209,7 +209,7 @@ class RabbitMultipleTests {
                 {"status": 11, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .testInLIst(jsonSchemaCheckInList(Path.of("testdata/json_13.json")));
+                .verifyInList(jsonMatchesSchema(Path.of("testdata/json_13.json")));
     }
 
 

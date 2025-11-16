@@ -9,7 +9,6 @@ import io.qameta.allure.Step;
 import java.text.MessageFormat;
 import java.util.Map;
 
-import static io.bugreaper.core.assertable.stringlist.ListOperators.*;
 import static java.time.Duration.ofMillis;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.*;
@@ -139,25 +138,25 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS")
     public void seeMessagesHaveEqualText(String queue, String expectedText) {
         grabMessagesFromQueue(queue)
-                .verifyInList(stringEqual(expectedText));
+                .seeListAnyEquals(expectedText);
     }
 
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS")
     public void seeMessagesContainsText(String queue, String expectedPart) {
         grabMessagesFromQueue(queue)
-                .verifyInList(stringContains(expectedPart));
+                .seeListAnyContains(expectedPart);
     }
 
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> JSON EQUALS")
     public void seeMessagesHaveEqualJson(String queue, String expectedJson) {
         grabMessagesFromQueue(queue)
-                .verifyInList(jsonEqual(expectedJson));
+                .seeListAnyEqualsJson(expectedJson);
     }
 
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> JSON CONTAINS")
     public void seeMessagesContainsJson(String queue, String expectedJsonPart) {
         grabMessagesFromQueue(queue)
-                .verifyInList(jsonContains(expectedJsonPart));
+                .seeListAnyContainsJson(expectedJsonPart);
     }
 
     public long getNumberOfMessagesInQueue(String queue) {

@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.slf4j.LoggerFactory;
 import testcontainers.RabbitMqSetup;
 
-import static io.bugreaper.core.assertable.stringlist.ListOperators.hasExactCount;
 import static org.hamcrest.MatcherAssert.assertThat;
 
 
@@ -41,7 +40,7 @@ class RabbitLogTests {
         rabbit.pushToQueue(queue, "test_message3");
 
         rabbit.grabMessagesFromQueue(queue)
-                .verifyInList(hasExactCount(3));
+                .seeListHasExactlyCount(3);
 
         String expectedLog = String.format("Messages consumed from queue <%s>: %d", queue, 3);
 
@@ -70,7 +69,7 @@ class RabbitLogTests {
         rabbit.pushToQueue(queue, "test_message2");
 
         rabbit.readMessagesFromQueue(queue)
-                .verifyInList(hasExactCount(2));
+                .seeListHasExactlyCount(2);
 
         String expectedLog = String.format("Messages read from queue <%s>: %d", queue, 2);
 

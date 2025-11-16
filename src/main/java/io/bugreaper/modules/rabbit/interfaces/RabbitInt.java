@@ -3,7 +3,6 @@ package io.bugreaper.modules.rabbit.interfaces;
 
 
 import io.bugreaper.core.assertable.AssertableStringList;
-import io.bugreaper.core.assertable.stringlist.ListOperators;
 import io.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 import org.awaitility.core.ConditionTimeoutException;
 
@@ -114,7 +113,7 @@ public interface RabbitInt {
      * <p> count of last messages set in config or actual count (if actual less than param in config)
      *
      * @param queue queue name
-     * @return  {@link AssertableStringList} (use with {@link ListOperators})
+     * @return  {@link AssertableStringList}
      * <p> EXAMPLE:
      * <p>getObjectsCountInBucket("my-bucket").testInLIst(stringEqualsInList("my_object"))
      * @throws RabbitHelperException if failed to read messages.
@@ -127,7 +126,7 @@ public interface RabbitInt {
      * <p> no awaiting no limits, <b>left messages in queue after read</b>
      *
      * @param queue queue name
-     * @return  {@link AssertableStringList} (use with {@link ListOperators})
+     * @return  {@link AssertableStringList}
      * <p> EXAMPLE:
      * <p>readMessagesFromQueue("my-bucket").testInLIst(stringEqualsInList("my_object"))
      * @throws RabbitHelperException if failed to read messages.

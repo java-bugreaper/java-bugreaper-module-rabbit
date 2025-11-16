@@ -5,7 +5,6 @@ import testcontainers.RabbitMqSetup;
 
 import java.nio.file.Path;
 
-import static io.bugreaper.core.assertable.stringlist.ListOperators.*;
 import static org.hamcrest.Matchers.*;
 
 @SuppressWarnings("squid:S2699")
@@ -26,13 +25,13 @@ class RabbitMultipleTests {
         rabbit.pushToQueue(queue, "test_message2");
 
         rabbit.grabMessagesFromQueue(queue)
-                .verifyInList(stringEqual("test_message2"))
-                .verifyInList(stringContains("test_"))
-                .verifyInList(stringMatchesCustom(is("test_message2")))
-                .verifyInList(stringMatchesCustom(matchesRegex("...._message.")))
-                .verifyInList(stringMatchesCustom(startsWithIgnoringCase("TEST")))
-                .verifyInList(stringMatchesCustom(stringContainsInOrder("test", "message")))
-                .verifyInList(stringMatchesCustom(containsString("test_message")));
+                .seeListAnyEquals("test_message2")
+                .seeListAnyContains("test_")
+                .seeListAnyMatcher(is("test_message2"))
+                .seeListAnyMatcher(matchesRegex("...._message."))
+                .seeListAnyMatcher(startsWithIgnoringCase("TEST"))
+                .seeListAnyMatcher(stringContainsInOrder("test", "message"))
+                .seeListAnyMatcher(containsString("test_message"));
     }
 
     @Test
@@ -63,7 +62,7 @@ class RabbitMultipleTests {
                 not test""");
 
         rabbitTree.grabMessagesFromQueue(queue)
-                .verifyInList(jsonEqual(Path.of("testdata/json_14.json")));
+                .seeListAnyContainsJson(Path.of("testdata/json_14.json"));
     }
 
     @Test
@@ -81,7 +80,7 @@ class RabbitMultipleTests {
                 {"status": 13, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .verifyInList(jsonContains(Path.of("testdata/json_13.json")));
+                .seeListAnyContainsJson(Path.of("testdata/json_13.json"));
 
     }
 
@@ -114,7 +113,7 @@ class RabbitMultipleTests {
         rabbit.pushToQueue(queue, "2");
 
         rabbit.grabMessagesFromQueue(queue)
-                .verifyInList(hasExactCount(2));
+                .seeListHasExactlyCount(2);
 
         rabbit.pushToQueue(queue, "3");
 
@@ -138,7 +137,7 @@ class RabbitMultipleTests {
                 {"status": 13, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .verifyInList(jsonMatchesSchema("""
+                .seeListAnyJsonMatchSchema("""
             {
                 "type": "object",
                 "properties": {
@@ -147,7 +146,7 @@ class RabbitMultipleTests {
                      }
                 },
                 "additionalProperties": false
-            }"""));
+            }""");
     }
 
     @Test
@@ -162,7 +161,7 @@ class RabbitMultipleTests {
                 {"status": 11, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .verifyInList(isJsonType());
+                .seeListAnyJsonType();
     }
 
     @Test
@@ -175,10 +174,10 @@ class RabbitMultipleTests {
         rabbitOne.pushToQueue(queue, "dummy2");
 
         rabbitOne.readMessagesFromQueue(queue)
-                .verifyInList(hasExactCount(2));
+                .seeListHasExactlyCount(2);
 
         rabbitOne.readMessagesFromQueue(queue)
-                .verifyInList(hasExactCount(2));
+                .seeListHasExactlyCount(2);
     }
 
     @Test
@@ -191,8 +190,8 @@ class RabbitMultipleTests {
         rabbitOne.pushToQueue(queue, "dummy2");
 
         rabbitOne.grabMessagesFromQueue(queue)
-                .verifyInList(hasExactCount(1))
-                .verifyInList(stringEqual("dummy2"));
+                .seeListHasExactlyCount(1)
+                .seeListAnyEquals("dummy2");
 
         rabbitOne.seeQueueIsEmpty(queue);
     }
@@ -209,7 +208,7 @@ class RabbitMultipleTests {
                 {"status": 11, "test": 1}""");
 
         rabbit.grabMessagesFromQueue(queue)
-                .verifyInList(jsonMatchesSchema(Path.of("testdata/json_13.json")));
+                .seeListAnyJsonMatchSchema(Path.of("testdata/json_13.json"));
     }
 
 

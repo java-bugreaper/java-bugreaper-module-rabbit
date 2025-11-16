@@ -1,10 +1,11 @@
 # BUGREAPER: module-rabbit
 
-for interact with the RabbitMQ
+for interaction with RabbitMQ
 
 ## [apiDOC](https://bug-reaper.gitlab.io/java-bugreaper-module-rabbit)
+## [Wiki](https://gitlab.com/bug-reaper/java-bugreaper-module-rabbit/-/wikis/home)
 
-### [EXAMPLES.md](EXAMPLES.md)
+### [EXAMPLES.md](https://gitlab.com/bug-reaper/java-bugreaper-module-rabbit/-/wikis/Examples)
 
 ### Requirements:
 
@@ -22,10 +23,4 @@ for interact with the RabbitMQ
 ## Real examples here:
 - ### [Report-rabbit](https://bug-reaper.gitlab.io/java-bugreaper-sandbox/#behaviors)
 - ### [Tests](https://gitlab.com/bug-reaper/java-bugreaper-sandbox/-/tree/main/java-test-brokers)
-
-### Dependencies
-| Lib                                                                                   | Version   | Description          |
-|---------------------------------------------------------------------------------------|-----------|----------------------|
-| [bugreaper-core](https://mvnrepository.com/artifact/io.gitlab.ambu550/bugreaper-core) | 0.0.8-rc2 | bugreaper CORE       |
-| [RabbitMQ](https://mvnrepository.com/artifact/com.rabbitmq/amqp-client)               | 5.21.0    | RabbitMQ Java client |
-
+- 

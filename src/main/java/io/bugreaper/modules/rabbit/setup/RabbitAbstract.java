@@ -26,12 +26,12 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 @SuppressWarnings("squid:S5960")
 public abstract class RabbitAbstract {
 
-    private static final Logger logger = LoggerFactory.getLogger("bugreaper-module-rabbit");
+    protected static final Logger logger = LoggerFactory.getLogger("bugreaper-module-rabbit");
 
-    protected final String rabbitHost;
-    protected final int rabbitPort;
-    protected final String rabbitUser;
-    protected final String rabbitPass;
+    protected  String host;
+    protected int port;
+    protected String username;
+    protected String password;
 
     /**
      * default max messages that will be consumed by grab
@@ -53,12 +53,14 @@ public abstract class RabbitAbstract {
                              String username,
                              String password) {
 
-        this.rabbitHost = host;
-        this.rabbitPort = port;
-        this.rabbitUser = username;
-        this.rabbitPass = password;
+        this.host = host;
+        this.port = port;
+        this.username = username;
+        this.password = password;
     }
 
+    protected RabbitAbstract() {
+    }
 
     // CONSUMER
 
@@ -170,7 +172,7 @@ public abstract class RabbitAbstract {
                                 MessageFormat.format("Queue <{0}> expected to be not empty but has no messages", queue)));
     }
 
-    protected long getNumberOfMessagesInQueueMethod(String queue) {
+    protected int getNumberOfMessagesInQueueMethod(String queue) {
         Connection connection = connect();
         Channel channel = getChannel(connection);
         long count;
@@ -184,7 +186,7 @@ public abstract class RabbitAbstract {
             closeChannel(channel);
             closeConnect(connection);
         }
-        return count;
+        return (int) count;
     }
 
     // PRODUCER
@@ -326,14 +328,14 @@ public abstract class RabbitAbstract {
 
     private Connection connect() {
         ConnectionFactory factory = new ConnectionFactory();
-        factory.setHost(rabbitHost);
-        factory.setPort(rabbitPort);
-        factory.setUsername(rabbitUser);
-        factory.setPassword(rabbitPass);
+        factory.setHost(host);
+        factory.setPort(port);
+        factory.setUsername(username);
+        factory.setPassword(password);
         try {
             return factory.newConnection();
         } catch (Exception e) {
-            logger.error("RabbitMq connection error to: {}:{} {}/{}", rabbitHost, rabbitPort, rabbitUser, rabbitPass);
+            logger.error("RabbitMq connection error to: {}:{} {}/{}", host, port, username, password);
             throw new RabbitHelperConnectException("RabbitMq connection error", e);
         }
     }

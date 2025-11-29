@@ -7,7 +7,7 @@ import static io.bugreaper.core.utils.AllureStepsValidator.validateAllSteps;
 class AllureStepsValidationTest {
 
     @Test
-    void testStepsArtemis() {
+    void testStepsRabbit() {
         validateAllSteps("io.bugreaper.modules.rabbit.Rabbit");
     }
 

@@ -115,9 +115,9 @@ public interface RabbitInt {
      * @param queue queue name
      * @return  {@link AssertableStringList}
      * <p> EXAMPLE:
-     * <p>getObjectsCountInBucket("my-bucket").testInLIst(stringEqualsInList("my_object"))
+     * <p>grabMessagesFromQueue("test_queue").seeListAnyEquals("my message")
      * @throws RabbitHelperException if failed to read messages.
-     * @throws ConditionTimeoutException if failed to find messages in queue (await)
+     * @throws ConditionTimeoutException if no messages in queue (await)
      */
     AssertableStringList grabMessagesFromQueue(String queue);
 
@@ -128,7 +128,7 @@ public interface RabbitInt {
      * @param queue queue name
      * @return  {@link AssertableStringList}
      * <p> EXAMPLE:
-     * <p>readMessagesFromQueue("my-bucket").testInLIst(stringEqualsInList("my_object"))
+     * <p>readMessagesFromQueue("test_queue").seeListAnyEquals("my message")
      * @throws RabbitHelperException if failed to read messages.
      *
      */
@@ -138,11 +138,11 @@ public interface RabbitInt {
      * Count number of messages in queue
      *
      * @param queue queue name
-     * @return a long with messages count
+     * @return int with messages count
      * @throws RabbitHelperException if failed to get messages count from queue.
      *                               <p> Not cause error if queue exists with same params
      */
-    long getNumberOfMessagesInQueue(String queue);
+    int getNumberOfMessagesInQueue(String queue);
 
 
     // Asserts

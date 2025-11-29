@@ -1,0 +1,9 @@
+modules:
+  rabbit:
+    host: docker
+    port: 5673
+    username: guest
+    password: guest
+    await: 300 # optional
+    max-consumed-messages: 15 # optional
+    max-consumer-timeout: 1000 # optional

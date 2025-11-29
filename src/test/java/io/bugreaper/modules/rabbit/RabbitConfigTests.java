@@ -1,0 +1,109 @@
+package io.bugreaper.modules.rabbit;
+
+import org.hamcrest.MatcherAssert;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import testcontainers.RabbitMqSetup;
+
+import java.util.Objects;
+
+import static org.hamcrest.Matchers.is;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+
+@SuppressWarnings("squid:S2699")
+class RabbitConfigTests {
+
+    private static final String CI = System.getenv("CI");
+    private static final String PROPERTY = "bugreaperEnv";
+    private String expectedHost;
+
+    @BeforeEach
+    void getCi(){
+        if(Objects.equals(CI, "true")){
+            this.expectedHost = "docker";
+        }else {
+            this.expectedHost = "localhost";
+        }
+    }
+
+    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
+
+    @Test
+    void testOldConstructor() {
+
+        String queue = "config_queue";
+        rabbit.declareQueue(queue);
+        rabbit.purgeQueue(queue);
+
+        rabbit.pushToQueue(queue, "test_text");
+        rabbit.pushToQueue(queue, "test_text");
+        rabbit.seeCountMessagesInQueueExactly(queue, 2);
+
+        MatcherAssert.assertThat(
+                "getMessagesCount and assert",
+                rabbit.getNumberOfMessagesInQueue(queue),
+                is(2));
+
+    }
+
+    @Test
+    void testConfigWithAllFields() {
+        if(Objects.equals(CI, "true")){
+            System.setProperty(PROPERTY, "docker");
+        }else {
+            System.clearProperty(PROPERTY);
+        }
+
+        Rabbit rabbitConfig = new Rabbit();
+
+        String queue = "config_queue";
+        rabbitConfig.declareQueue(queue);
+        rabbitConfig.purgeQueue(queue);
+
+        rabbitConfig.pushToQueue(queue, "test_text");
+        rabbitConfig.pushToQueue(queue, "test_text");
+        rabbitConfig.seeCountMessagesInQueueExactly(queue, 2);
+
+        MatcherAssert.assertThat(
+                "getMessagesCount and assert",
+                rabbitConfig.getNumberOfMessagesInQueue(queue),
+                is(2));
+
+        assertEquals(String.format("""
+                        Rabbit:
+                            host=%s
+                            port=5673
+                            username=guest
+                            password=guest
+                            awaitMs=300
+                            maxConsumedMessages=15
+                            consumerTimeoutMs=1000
+                        """, expectedHost),
+                rabbitConfig.getConfigSummary());
+    }
+
+    @Test
+    void testConfigWithRequiredFieldsOnly() {
+        if(Objects.equals(CI, "true")){
+            System.setProperty(PROPERTY, "docker-noopt");
+        }else {
+            System.setProperty(PROPERTY, "noopt");
+        }
+
+        Rabbit rabbitConfig = new Rabbit();
+
+        assertEquals(String.format("""
+                        Rabbit:
+                            host=%s
+                            port=5673
+                            username=guest
+                            password=pass
+                            awaitMs=2000
+                            maxConsumedMessages=10
+                            consumerTimeoutMs=5000
+                        """, expectedHost),
+                rabbitConfig.getConfigSummary());
+    }
+
+}

@@ -1,6 +1,8 @@
 package io.bugreaper.modules.rabbit;
 
 import io.bugreaper.core.assertable.AssertableStringList;
+import io.bugreaper.core.config.ConfigLoader;
+import io.bugreaper.core.config.YamlUtils;
 import io.bugreaper.modules.rabbit.interfaces.RabbitConfig;
 import io.bugreaper.modules.rabbit.interfaces.RabbitInt;
 import io.bugreaper.modules.rabbit.setup.RabbitAbstract;
@@ -70,6 +72,61 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
         super(host, port, username, password);
     }
 
+    /**
+     * Constructs a rabbit client configuration.
+     *
+     * <p>Loads configuration values from a YAML file.</p>
+     *
+     * <p><b>Default file:</b> {@code bugreaper.yml}</p>
+     * <p><b>Custom file:</b> using {@code -DbugreaperEnv=test} loads {@code bugreaper-test.yml}</p>
+     *
+     * <p><b>Required configuration keys:</b></p>
+     * <ul>
+     *     <li>{@code modules.rabbit.host}</li>
+     *     <li>{@code modules.rabbit.port}</li>
+     *     <li>{@code modules.rabbit.username}</li>
+     *     <li>{@code modules.rabbit.password}</li>
+     * </ul>
+     *
+     * <p><b>Optional configuration keys:</b></p>
+     * <ul>
+     *     <li>{@code modules.rabbit.await}</li>
+     *     <li>{@code modules.rabbit.max-consumed-messages}</li>
+     *     <li>{@code modules.rabbit.max-consumer-timeout}</li>
+     * </ul>
+     *
+     * <p>Missing required keys will result in configuration errors.
+     * Missing optional keys will fall back to predefined defaults.</p>
+     */
+    public Rabbit() {
+        loadFromYaml();
+    }
+
+    private void loadFromYaml() {
+        Map<String, Object> rawData = ConfigLoader.loadYaml();
+
+        //required config fields
+        this.host = YamlUtils.getStringValueByPath(rawData, "modules.rabbit.host");
+        this.port = YamlUtils.getIntegerValueByPath(rawData, "modules.rabbit.port");
+        this.username = YamlUtils.getStringValueByPath(rawData, "modules.rabbit.username");
+        this.password = YamlUtils.getStringValueByPath(rawData, "modules.rabbit.password");
+
+        //optional config fields
+        Object awaitVal = YamlUtils.getValueByPath(rawData, "modules.rabbit.await", true);
+        if (awaitVal instanceof Number number) {
+            withAwaitMs(number.intValue());
+        }
+        Object maxConsumedMessagesVal = YamlUtils.getValueByPath(rawData, "modules.rabbit.max-consumed-messages", true);
+        if (maxConsumedMessagesVal instanceof Number number) {
+            withMaxConsumeMessages(number.intValue());
+        }
+        Object consumerTimeoutMsVal = YamlUtils.getValueByPath(rawData, "modules.rabbit.max-consumer-timeout", true);
+        if (consumerTimeoutMsVal instanceof Number number) {
+            withConsumerTimeoutMs(number.intValue());
+        }
+    }
+
+    //setters
 
     public Rabbit withAwaitMs(int awaitMs) {
         if (awaitMs < 200){
@@ -93,6 +150,25 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
         }
         this.consumerTimeoutMs = consumerTimeoutMs;
         return this;
+    }
+
+    //getters
+
+    public String getConfigSummary() {
+        String info = String.format("""
+        %s:
+            host=%s
+            port=%d
+            username=%s
+            password=%s
+            awaitMs=%d
+            maxConsumedMessages=%d
+            consumerTimeoutMs=%d%n""",
+                this.getClass().getSimpleName(), host, port, username, password,
+                awaitMs, maxConsumedMessages, consumerTimeoutMs);
+
+        logger.info(info);
+        return info;
     }
 
 
@@ -159,7 +235,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
                 .seeListAnyContainsJson(expectedJsonPart);
     }
 
-    public long getNumberOfMessagesInQueue(String queue) {
+    public int getNumberOfMessagesInQueue(String queue) {
         return getNumberOfMessagesInQueueMethod(queue);
     }
 

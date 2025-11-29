@@ -27,7 +27,7 @@ repositories {
 }
 
 dependencies {
-    api 'io.gitlab.ambu550:bugreaper-core:0.0.9'
+    api 'io.gitlab.ambu550:bugreaper-core:0.1.0'
 
     api 'com.rabbitmq:amqp-client:5.25.0'
 

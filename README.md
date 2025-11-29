@@ -23,4 +23,3 @@ for interaction with RabbitMQ
 ## Real examples here:
 - ### [Report-rabbit](https://bug-reaper.gitlab.io/java-bugreaper-sandbox/#behaviors)
 - ### [Tests](https://gitlab.com/bug-reaper/java-bugreaper-sandbox/-/tree/main/java-test-brokers)
-- 

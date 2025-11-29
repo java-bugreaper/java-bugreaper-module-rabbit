@@ -1,0 +1,6 @@
+modules:
+  rabbit:
+    host: docker
+    port: 5673
+    username: guest
+    password: pass

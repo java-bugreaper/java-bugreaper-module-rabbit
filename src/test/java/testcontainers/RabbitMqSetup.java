@@ -15,6 +15,7 @@ public class RabbitMqSetup {
     private static final DockerImageName RABBITMQ_IMAGE = DockerImageName.parse("rabbitmq:3.8-management");
     RabbitMQContainer container = new RabbitMQContainer(RABBITMQ_IMAGE)
             .withExposedPorts(5672)
+            .withAdminPassword("admin_pass")
             .withCreateContainerCmdModifier(cmd -> {
                 Objects.requireNonNull(cmd.getHostConfig()).withPortBindings(
                         new PortBinding(Ports.Binding.bindPort(5673), new ExposedPort(5672))
@@ -40,6 +41,6 @@ public class RabbitMqSetup {
                 container.getHost(),
                 container.getMappedPort(5672),
                 "guest",
-                "guest");
+                "admin_pass");
     }
 }

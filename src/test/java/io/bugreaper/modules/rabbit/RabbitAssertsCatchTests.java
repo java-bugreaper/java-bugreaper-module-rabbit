@@ -53,7 +53,7 @@ class RabbitAssertsCatchTests {
         rabbit.pushToQueue(queue, "test");
 
         Throwable exception = assertThrows(ConditionTimeoutException.class, () ->
-                rabbit.seeCountMessagesInQueueExactly(queue, 2));
+                rabbit.seeQueueMessageCountIsExactly(queue, 2));
 
         MatcherAssert.assertThat(
                 "Exception on seeQueueIsEmpty",
@@ -70,7 +70,7 @@ class RabbitAssertsCatchTests {
 
 
         Throwable exception = assertThrows(ConditionTimeoutException.class, () ->
-                rabbit.seeCountMessagesInQueueExactly(queue, 2));
+                rabbit.seeQueueMessageCountIsExactly(queue, 2));
 
         MatcherAssert.assertThat(
                 "Exception on seeQueueIsEmpty",

@@ -1,5 +1,6 @@
 package io.bugreaper.modules.rabbit;
 
+import io.bugreaper.core.config.YamlUtils;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,6 +21,7 @@ class RabbitConfigTests {
 
     @BeforeEach
     void getCi(){
+        YamlUtils.clearCache();
         if(Objects.equals(CI, "true")){
             this.expectedHost = "docker";
         }else {
@@ -38,11 +40,11 @@ class RabbitConfigTests {
 
         rabbit.pushToQueue(queue, "test_text");
         rabbit.pushToQueue(queue, "test_text");
-        rabbit.seeCountMessagesInQueueExactly(queue, 2);
+        rabbit.seeQueueMessageCountIsExactly(queue, 2);
 
         MatcherAssert.assertThat(
                 "getMessagesCount and assert",
-                rabbit.getNumberOfMessagesInQueue(queue),
+                rabbit.getQueueMessageCount(queue),
                 is(2));
 
     }
@@ -63,11 +65,11 @@ class RabbitConfigTests {
 
         rabbitConfig.pushToQueue(queue, "test_text");
         rabbitConfig.pushToQueue(queue, "test_text");
-        rabbitConfig.seeCountMessagesInQueueExactly(queue, 2);
+        rabbitConfig.seeQueueMessageCountIsExactly(queue, 2);
 
         MatcherAssert.assertThat(
                 "getMessagesCount and assert",
-                rabbitConfig.getNumberOfMessagesInQueue(queue),
+                rabbitConfig.getQueueMessageCount(queue),
                 is(2));
 
         assertEquals(String.format("""
@@ -75,7 +77,7 @@ class RabbitConfigTests {
                             host=%s
                             port=5673
                             username=guest
-                            password=guest
+                            password=admin_pass
                             awaitMs=300
                             maxConsumedMessages=15
                             consumerTimeoutMs=1000

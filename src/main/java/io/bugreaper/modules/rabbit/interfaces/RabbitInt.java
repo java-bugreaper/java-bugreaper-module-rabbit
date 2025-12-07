@@ -142,7 +142,7 @@ public interface RabbitInt {
      * @throws RabbitHelperException if failed to get messages count from queue.
      *                               <p> Not cause error if queue exists with same params
      */
-    int getNumberOfMessagesInQueue(String queue);
+    int getQueueMessageCount(String queue);
 
 
     // Asserts
@@ -173,7 +173,7 @@ public interface RabbitInt {
      * @throws ConditionTimeoutException on assert fail
      * @throws RabbitHelperException     on other RabbitMQ errors
      */
-    void seeCountMessagesInQueueExactly(String queue, int expectedCount);
+    void seeQueueMessageCountIsExactly(String queue, int expectedCount);
 
     /**
      * Assert that at least message in queue contains JSON (part OR equal)
@@ -184,7 +184,7 @@ public interface RabbitInt {
      * @throws IllegalArgumentException on wrong JSON type
      * @throws RabbitHelperException    on other RabbitMQ errors
      */
-    void seeMessagesContainsJson(String queue, String expectedJsonPart);
+    void seeMessagesContainJson(String queue, String expectedJsonPart);
 
     /**
      * Assert that at least one of message in queue equal expected JSON
@@ -215,7 +215,7 @@ public interface RabbitInt {
      * @throws AssertionError        on assert fail
      * @throws RabbitHelperException on other RabbitMQ errors
      */
-    void seeMessagesContainsText(String queue, String expectedPart);
+    void seeMessagesContainText(String queue, String expectedPart);
 
 
 }

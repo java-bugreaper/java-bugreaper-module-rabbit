@@ -1,7 +1,6 @@
 package io.bugreaper.modules.rabbit;
 
 import io.bugreaper.core.assertable.AssertableStringList;
-import io.bugreaper.core.config.ConfigLoader;
 import io.bugreaper.core.config.YamlUtils;
 import io.bugreaper.modules.rabbit.interfaces.RabbitConfig;
 import io.bugreaper.modules.rabbit.interfaces.RabbitInt;
@@ -33,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@link Rabbit#pushToQueue(String, String)},
  *
  * <p><b>Get data:</b>
- * {@link Rabbit#getNumberOfMessagesInQueue(String)},
+ * {@link Rabbit#getQueueMessageCount(String)},
  * {@link Rabbit#grabMessagesFromQueue(String)},
  * {@link Rabbit#readMessagesFromQueue(String)},
  *
@@ -41,11 +40,11 @@ import static org.junit.jupiter.api.Assertions.*;
  * <p>Left messages in queue:
  * {@link Rabbit#seeQueueIsEmpty(String)},
  * {@link Rabbit#seeQueueIsNotEmpty(String)},
- * {@link Rabbit#seeCountMessagesInQueueExactly(String, int)},
+ * {@link Rabbit#seeQueueMessageCountIsExactly(String, int)},
  * <p>Consume messages from queue:
- * {@link Rabbit#seeMessagesContainsJson(String, String)},
+ * {@link Rabbit#seeMessagesContainJson(String, String)},
  * {@link Rabbit#seeMessagesHaveEqualJson(String, String)},
- * {@link Rabbit#seeMessagesContainsText(String, String)},
+ * {@link Rabbit#seeMessagesContainText(String, String)},
  * {@link Rabbit#seeMessagesHaveEqualText(String, String)}
  *
  * <p> for testing recommended clean queues before test
@@ -103,24 +102,23 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
     }
 
     private void loadFromYaml() {
-        Map<String, Object> rawData = ConfigLoader.loadYaml();
 
         //required config fields
-        this.host = YamlUtils.getStringValueByPath(rawData, "modules.rabbit.host");
-        this.port = YamlUtils.getIntegerValueByPath(rawData, "modules.rabbit.port");
-        this.username = YamlUtils.getStringValueByPath(rawData, "modules.rabbit.username");
-        this.password = YamlUtils.getStringValueByPath(rawData, "modules.rabbit.password");
+        this.host = YamlUtils.getStringValueByPath("modules.rabbit.host");
+        this.port = YamlUtils.getIntegerValueByPath("modules.rabbit.port");
+        this.username = YamlUtils.getStringValueByPath("modules.rabbit.username");
+        this.password = YamlUtils.getStringValueByPath("modules.rabbit.password");
 
         //optional config fields
-        Object awaitVal = YamlUtils.getValueByPath(rawData, "modules.rabbit.await", true);
+        Object awaitVal = YamlUtils.getValueByPath("modules.rabbit.await", true);
         if (awaitVal instanceof Number number) {
             withAwaitMs(number.intValue());
         }
-        Object maxConsumedMessagesVal = YamlUtils.getValueByPath(rawData, "modules.rabbit.max-consumed-messages", true);
+        Object maxConsumedMessagesVal = YamlUtils.getValueByPath("modules.rabbit.max-consumed-messages", true);
         if (maxConsumedMessagesVal instanceof Number number) {
             withMaxConsumeMessages(number.intValue());
         }
-        Object consumerTimeoutMsVal = YamlUtils.getValueByPath(rawData, "modules.rabbit.max-consumer-timeout", true);
+        Object consumerTimeoutMsVal = YamlUtils.getValueByPath("modules.rabbit.max-consumer-timeout", true);
         if (consumerTimeoutMsVal instanceof Number number) {
             withConsumerTimeoutMs(number.intValue());
         }
@@ -186,7 +184,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
     public void seeQueueIsEmpty(String queue) {
         assertEquals(
                 0,
-                getNumberOfMessagesInQueue(queue),
+                getQueueMessageCount(queue),
                 MessageFormat.format("Queue <{0}> expected to be empty but contains messages", queue));
     }
 
@@ -196,18 +194,18 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
                 .atMost(ofMillis(awaitMs)).untilAsserted(() ->
                          assertNotEquals(
                                 0,
-                                getNumberOfMessagesInQueue(queue),
+                                getQueueMessageCount(queue),
                                 MessageFormat.format("Queue <{0}> expected to be not empty but contains no messages", queue)));
     }
 
     @Step("(Rabbit)[ASSERT] Queue: <{queue}> contains {expectedCount} messages")
-    public void seeCountMessagesInQueueExactly(String queue, int expectedCount) {
+    public void seeQueueMessageCountIsExactly(String queue, int expectedCount) {
 
         await().with()
                 .atMost(ofMillis(awaitMs)).untilAsserted(() ->
                         assertEquals(
                                 expectedCount,
-                                getNumberOfMessagesInQueue(queue),
+                                getQueueMessageCount(queue),
                                 MessageFormat.format("Count messages from Queue <{0}> expected to be {1}", queue, expectedCount)));
     }
 
@@ -218,7 +216,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
     }
 
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS")
-    public void seeMessagesContainsText(String queue, String expectedPart) {
+    public void seeMessagesContainText(String queue, String expectedPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContains(expectedPart);
     }
@@ -230,12 +228,12 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
     }
 
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> JSON CONTAINS")
-    public void seeMessagesContainsJson(String queue, String expectedJsonPart) {
+    public void seeMessagesContainJson(String queue, String expectedJsonPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContainsJson(expectedJsonPart);
     }
 
-    public int getNumberOfMessagesInQueue(String queue) {
+    public int getQueueMessageCount(String queue) {
         return getNumberOfMessagesInQueueMethod(queue);
     }
 

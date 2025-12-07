@@ -19,7 +19,7 @@ class RabbitTests {
         rabbit.declareQueue(queue, false, false, false, null);
         rabbit.pushToQueue(queue, "test_message");
         rabbit.seeQueueIsNotEmpty(queue);
-        rabbit.seeCountMessagesInQueueExactly(queue, 1);
+        rabbit.seeQueueMessageCountIsExactly(queue, 1);
     }
 
     @Test
@@ -31,7 +31,7 @@ class RabbitTests {
         rabbit.pushToQueue(queue, "test_message");
         rabbit.purgeQueue(queue);
         rabbit.seeQueueIsEmpty(queue);
-        rabbit.seeCountMessagesInQueueExactly(queue, 0);
+        rabbit.seeQueueMessageCountIsExactly(queue, 0);
     }
 
     @Test
@@ -92,7 +92,7 @@ class RabbitTests {
         rabbit.declareQueue(queue);
         rabbit.pushToQueue(queue, lastMessage);
 
-        rabbit.seeMessagesContainsText(queue, "MessageToCheck");
+        rabbit.seeMessagesContainText(queue, "MessageToCheck");
     }
 
     @Test
@@ -114,7 +114,7 @@ class RabbitTests {
         rabbit.declareQueue(queue);
         rabbit.pushToQueue(queue, lastMessage);
 
-        rabbit.seeMessagesContainsJson(queue, expectedPart);
+        rabbit.seeMessagesContainJson(queue, expectedPart);
     }
 
     @Test
@@ -132,7 +132,7 @@ class RabbitTests {
         rabbit.pushToQueue(queue, lastMessage);
 
         rabbit.seeQueueIsNotEmpty(queue);
-        rabbit.seeCountMessagesInQueueExactly(queue, 1);
+        rabbit.seeQueueMessageCountIsExactly(queue, 1);
 
         rabbit.seeMessagesHaveEqualJson(queue, lastMessage);
     }

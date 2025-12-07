@@ -94,11 +94,11 @@ class RabbitMultipleTests {
         rabbit.pushToQueue(queue, "1");
         rabbit.pushToQueue(queue, "2");
 
-        rabbit.seeCountMessagesInQueueExactly(queue, 2);
+        rabbit.seeQueueMessageCountIsExactly(queue, 2);
 
         rabbit.pushToQueue(queue, "3");
 
-        rabbit.seeCountMessagesInQueueExactly(queue, 3);
+        rabbit.seeQueueMessageCountIsExactly(queue, 3);
 
     }
 
@@ -117,7 +117,7 @@ class RabbitMultipleTests {
 
         rabbit.pushToQueue(queue, "3");
 
-        rabbit.seeCountMessagesInQueueExactly(queue, 1);
+        rabbit.seeQueueMessageCountIsExactly(queue, 1);
 
     }
 

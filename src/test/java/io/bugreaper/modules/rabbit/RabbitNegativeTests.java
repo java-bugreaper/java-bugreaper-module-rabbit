@@ -110,7 +110,7 @@ class RabbitNegativeTests {
         rabbit.deleteQueue(queue);
 
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
-                rabbit.getNumberOfMessagesInQueue(queue));
+                rabbit.getQueueMessageCount(queue));
 
         assertEquals("Failed to interact with Queue: deleted_queue",
                 exception.getMessage(),

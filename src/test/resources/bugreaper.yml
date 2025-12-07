@@ -3,7 +3,7 @@ modules:
     host: localhost
     port: 5673
     username: guest
-    password: guest
+    password: admin_pass
     await: 300 # optional
     max-consumed-messages: 15 # optional
     max-consumer-timeout: 1000 # optional

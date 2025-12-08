@@ -22,12 +22,12 @@ java {
 repositories {
 
     mavenCentral()
-    // mavenLocal()
+    //mavenLocal()
 
 }
 
 dependencies {
-    api 'io.gitlab.ambu550:bugreaper-core:0.2.0'
+    api 'io.gitlab.ambu550:bugreaper-core:0.2.1'
 
     api 'com.rabbitmq:amqp-client:5.25.0'
 

@@ -10,8 +10,7 @@ import io.qameta.allure.Step;
 import java.text.MessageFormat;
 import java.util.Map;
 
-import static java.time.Duration.ofMillis;
-import static org.awaitility.Awaitility.await;
+import static io.bugreaper.core.utils.AwaitUtils.awaitCustom;
 import static org.junit.jupiter.api.Assertions.*;
 
 
@@ -190,8 +189,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
 
     @Step("(Rabbit)[ASSERT] Queue: <{queue}> is NOT empty")
     public void seeQueueIsNotEmpty(String queue) {
-        await().with()
-                .atMost(ofMillis(awaitMs)).untilAsserted(() ->
+        awaitCustom(awaitMs).untilAsserted(() ->
                          assertNotEquals(
                                 0,
                                 getQueueMessageCount(queue),
@@ -201,8 +199,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
     @Step("(Rabbit)[ASSERT] Queue: <{queue}> contains {expectedCount} messages")
     public void seeQueueMessageCountIsExactly(String queue, int expectedCount) {
 
-        await().with()
-                .atMost(ofMillis(awaitMs)).untilAsserted(() ->
+        awaitCustom(awaitMs).untilAsserted(() ->
                         assertEquals(
                                 expectedCount,
                                 getQueueMessageCount(queue),

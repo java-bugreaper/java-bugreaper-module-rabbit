@@ -16,8 +16,7 @@ import java.util.Map;
 import static io.bugreaper.core.allurereporter.AllureReporter.attachFromList;
 import static io.bugreaper.core.allurereporter.AllureReporter.attachJson;
 import static io.bugreaper.core.mappers.StringMappers.formatMilliseconds;
-import static java.time.Duration.ofMillis;
-import static org.awaitility.Awaitility.await;
+import static io.bugreaper.core.utils.AwaitUtils.awaitCustom;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
@@ -161,11 +160,9 @@ public abstract class RabbitAbstract {
     }
 
 
-
     private void waitForFirstMessage(String queue){
 
-        await().with()
-                .atMost(ofMillis(awaitMs)).untilAsserted(() ->
+        awaitCustom(awaitMs).untilAsserted(() ->
                         assertNotEquals(
                                 0,
                                 getNumberOfMessagesInQueueMethod(queue),

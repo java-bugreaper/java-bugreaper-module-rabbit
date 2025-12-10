@@ -206,25 +206,25 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
                                 MessageFormat.format("Count messages from Queue <{0}> expected to be {1}", queue, expectedCount)));
     }
 
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS")
+    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS expected text")
     public void seeMessagesHaveEqualText(String queue, String expectedText) {
         grabMessagesFromQueue(queue)
                 .seeListAnyEquals(expectedText);
     }
 
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS")
+    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS expected text")
     public void seeMessagesContainText(String queue, String expectedPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContains(expectedPart);
     }
 
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> JSON EQUALS")
+    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS expected JSON")
     public void seeMessagesHaveEqualJson(String queue, String expectedJson) {
         grabMessagesFromQueue(queue)
                 .seeListAnyEqualsJson(expectedJson);
     }
 
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> JSON CONTAINS")
+    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS expected JSON")
     public void seeMessagesContainJson(String queue, String expectedJsonPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContainsJson(expectedJsonPart);
@@ -234,13 +234,13 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
         return getNumberOfMessagesInQueueMethod(queue);
     }
 
-    @Step("(Rabbit)Declare Queue: <{queue}>")
+    @Step("(Rabbit) Declare Queue: <{queue}>")
     public void declareQueue(String queue) {
         declareQueueMethod(queue, false, false, false, null);
     }
 
 
-    @Step("Declare Queue: <{queue}>")
+    @Step("(Rabbit) Declare Queue: <{queue}>")
     public void declareQueue(String queue, boolean durable, boolean exclusive, boolean autoDelete, Map<String, Object> arguments) {
         declareQueueMethod(queue, durable, exclusive, autoDelete, arguments);
     }

@@ -1,4 +1,4 @@
-package io.bugreaper.modules.rabbit;
+package net.bugreaper.modules.rabbit;
 
 import org.awaitility.core.ConditionTimeoutException;
 import org.hamcrest.MatcherAssert;

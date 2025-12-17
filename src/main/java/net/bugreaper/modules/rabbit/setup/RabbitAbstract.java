@@ -1,9 +1,9 @@
-package io.bugreaper.modules.rabbit.setup;
+package net.bugreaper.modules.rabbit.setup;
 
 import com.rabbitmq.client.*;
-import io.bugreaper.core.assertable.AssertableStringList;
-import io.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
-import io.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
+import net.bugreaper.core.assertable.AssertableStringList;
+import net.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
+import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -13,10 +13,10 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Map;
 
-import static io.bugreaper.core.allurereporter.AllureReporter.attachFromList;
-import static io.bugreaper.core.allurereporter.AllureReporter.attachJson;
-import static io.bugreaper.core.mappers.StringMappers.formatMilliseconds;
-import static io.bugreaper.core.utils.AwaitUtils.awaitCustom;
+import static net.bugreaper.core.allurereporter.AllureReporter.attachFromList;
+import static net.bugreaper.core.allurereporter.AllureReporter.attachJson;
+import static net.bugreaper.core.mappers.StringMappers.formatMilliseconds;
+import static net.bugreaper.core.utils.AwaitUtils.awaitCustom;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**

@@ -1,16 +1,16 @@
-package io.bugreaper.modules.rabbit;
+package net.bugreaper.modules.rabbit;
 
-import io.bugreaper.core.assertable.AssertableStringList;
-import io.bugreaper.core.config.YamlUtils;
-import io.bugreaper.modules.rabbit.interfaces.RabbitConfig;
-import io.bugreaper.modules.rabbit.interfaces.RabbitInt;
-import io.bugreaper.modules.rabbit.setup.RabbitAbstract;
+import net.bugreaper.core.assertable.AssertableStringList;
+import net.bugreaper.core.config.YamlUtils;
+import net.bugreaper.modules.rabbit.interfaces.RabbitConfig;
+import net.bugreaper.modules.rabbit.interfaces.RabbitInt;
+import net.bugreaper.modules.rabbit.setup.RabbitAbstract;
 import io.qameta.allure.Step;
 
 import java.text.MessageFormat;
 import java.util.Map;
 
-import static io.bugreaper.core.utils.AwaitUtils.awaitCustom;
+import static net.bugreaper.core.utils.AwaitUtils.awaitCustom;
 import static org.junit.jupiter.api.Assertions.*;
 
 

@@ -1,6 +1,6 @@
-package io.bugreaper.modules.rabbit.interfaces;
+package net.bugreaper.modules.rabbit.interfaces;
 
-import io.bugreaper.modules.rabbit.Rabbit;
+import net.bugreaper.modules.rabbit.Rabbit;
 
 public interface RabbitConfig {
 

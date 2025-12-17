@@ -1,7 +1,7 @@
-package io.bugreaper.modules.rabbit;
+package net.bugreaper.modules.rabbit;
 
-import io.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
-import io.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
+import net.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
+import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 import org.awaitility.core.ConditionTimeoutException;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.StringContains;

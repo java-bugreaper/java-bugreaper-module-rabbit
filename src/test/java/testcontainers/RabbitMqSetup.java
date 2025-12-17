@@ -3,7 +3,7 @@ package testcontainers;
 import com.github.dockerjava.api.model.ExposedPort;
 import com.github.dockerjava.api.model.PortBinding;
 import com.github.dockerjava.api.model.Ports;
-import io.bugreaper.modules.rabbit.Rabbit;
+import net.bugreaper.modules.rabbit.Rabbit;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.utility.DockerImageName;
 

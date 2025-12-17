@@ -1,9 +1,9 @@
-package io.bugreaper.modules.rabbit.interfaces;
+package net.bugreaper.modules.rabbit.interfaces;
 
 
 
-import io.bugreaper.core.assertable.AssertableStringList;
-import io.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
+import net.bugreaper.core.assertable.AssertableStringList;
+import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 import org.awaitility.core.ConditionTimeoutException;
 
 import java.util.Map;

@@ -1,6 +1,6 @@
-package io.bugreaper.modules.rabbit;
+package net.bugreaper.modules.rabbit;
 
-import io.bugreaper.core.config.YamlUtils;
+import net.bugreaper.core.config.YamlUtils;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

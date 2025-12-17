@@ -1,4 +1,4 @@
-package io.bugreaper.modules.rabbit;
+package net.bugreaper.modules.rabbit;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;

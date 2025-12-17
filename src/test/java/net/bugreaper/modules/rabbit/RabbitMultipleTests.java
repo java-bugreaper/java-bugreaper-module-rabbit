@@ -1,4 +1,4 @@
-package io.bugreaper.modules.rabbit;
+package net.bugreaper.modules.rabbit;
 
 import org.junit.jupiter.api.Test;
 import testcontainers.RabbitMqSetup;

@@ -1,4 +1,4 @@
-package io.bugreaper.modules.rabbit.exceptions;
+package net.bugreaper.modules.rabbit.exceptions;
 
 /**
  *  Exception for Rabbit helper

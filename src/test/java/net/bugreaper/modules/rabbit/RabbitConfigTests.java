@@ -32,7 +32,12 @@ class RabbitConfigTests {
     private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
 
     @Test
-    void testOldConstructor() {
+    void testOldConstructorAndDefaultValues() {
+        if(Objects.equals(CI, "true")){
+            System.setProperty(PROPERTY, "docker");
+        }else {
+            System.clearProperty(PROPERTY);
+        }
 
         String queue = "config_queue";
         rabbit.declareQueue(queue);
@@ -47,6 +52,18 @@ class RabbitConfigTests {
                 rabbit.getQueueMessageCount(queue),
                 is(2));
 
+
+        assertEquals(String.format("""
+                        Rabbit:
+                            host=%s
+                            port=5673
+                            username=guest
+                            password=admin_pass
+                            awaitMs=2000
+                            maxConsumedMessages=10
+                            consumerTimeoutMs=5000
+                        """, expectedHost),
+                rabbit.getConfigSummary());
     }
 
     @Test
@@ -57,7 +74,7 @@ class RabbitConfigTests {
             System.clearProperty(PROPERTY);
         }
 
-        Rabbit rabbitConfig = new Rabbit();
+        Rabbit rabbitConfig = Rabbit.getInstance();
 
         String queue = "config_queue";
         rabbitConfig.declareQueue(queue);

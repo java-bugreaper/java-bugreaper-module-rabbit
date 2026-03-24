@@ -4,6 +4,7 @@ import com.rabbitmq.client.*;
 import net.bugreaper.core.assertable.AssertableStringList;
 import net.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
 import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
+import org.awaitility.core.ConditionTimeoutException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -16,8 +17,9 @@ import java.util.Map;
 import static net.bugreaper.core.allurereporter.AllureReporter.attachFromList;
 import static net.bugreaper.core.allurereporter.AllureReporter.attachJson;
 import static net.bugreaper.core.mappers.StringMappers.formatMilliseconds;
+import static net.bugreaper.core.mappers.StringMappers.listToString;
 import static net.bugreaper.core.utils.AwaitUtils.awaitCustom;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * Abstract class with interact and connection methods realization
@@ -27,7 +29,7 @@ public abstract class RabbitAbstract {
 
     protected static final Logger logger = LoggerFactory.getLogger("bugreaper-module-rabbit");
 
-    protected  String host;
+    protected String host;
     protected int port;
     protected String username;
     protected String password;
@@ -36,11 +38,6 @@ public abstract class RabbitAbstract {
      * default max messages that will be consumed by grab
      */
     protected int maxConsumedMessages = 10;
-
-    /**
-     * default ms await in tests
-     */
-    protected int awaitMs = 2000;
 
     /**
      * default max ms for consumer
@@ -63,10 +60,10 @@ public abstract class RabbitAbstract {
 
     // CONSUMER
 
-    protected AssertableStringList grabMessagesFromQueueMethod(String queue) {
+    protected AssertableStringList grabMessagesFromQueueMethod(String queue, int providedAwaitMs) {
 
         //wait for first message
-        waitForFirstMessage(queue);
+        waitForFirstMessage(queue, providedAwaitMs);
 
         ArrayList<String> actualList = new ArrayList<>();
         Connection connection = connect();
@@ -74,6 +71,7 @@ public abstract class RabbitAbstract {
 
 
         int count = 0;
+        boolean moreThanMax = false;
 
         try {
             long startTime = System.currentTimeMillis();
@@ -82,7 +80,7 @@ public abstract class RabbitAbstract {
                 GetResponse response = channel.basicGet(queue, true);
                 //timeout for consumer
                 if (System.currentTimeMillis() - startTime > consumerTimeoutMs) {
-                    throw new RabbitHelperException(MessageFormat.format("Consuming stopped, time limit reached: {0} (use withConsumerTimeoutMs if need)", formatMilliseconds(consumerTimeoutMs)));
+                    throw new RabbitHelperException(MessageFormat.format("Consuming stopped, time limit reached: {0} (use setConsumerTimeoutMs if need)", formatMilliseconds(consumerTimeoutMs)));
                 }
 
                 if (response == null) {
@@ -95,6 +93,7 @@ public abstract class RabbitAbstract {
 
                 //remove messages from start
                 if (actualList.size() > maxConsumedMessages) {
+                    moreThanMax = true;
                     actualList.remove(0);
                 }
 
@@ -107,14 +106,18 @@ public abstract class RabbitAbstract {
         } catch (IOException e) {
             throw new RabbitHelperException(e);
         }
+
         closeChannel(channel);
         closeConnect(connection);
 
+        if (moreThanMax) {
+            logger.warn("""
+                    Count of messages in queue <{}>: more than maxMessages({}) in config
+                    only last messages will be consumed (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')""", queue, maxConsumedMessages);
+        }
 
-        logger.info("Messages consumed from queue <{}>: {}", queue, count);
-        logger.debug("List of messages: {}", actualList);
+        logAndAttachList(queue, actualList, count, "consumed");
 
-        attachFromList(String.format("Messages(%d) list:", count), actualList);
         return new AssertableStringList(actualList);
     }
 
@@ -151,22 +154,33 @@ public abstract class RabbitAbstract {
         closeConnect(connection);
 
 
-        logger.info("Messages read from queue <{}>: {}", queue, count);
-        logger.debug("List of messages: {}", actualList);
+        logAndAttachList(queue, actualList, count, "read");
 
-        attachFromList(String.format("Messages(%d) list:", count), actualList);
         return new AssertableStringList(actualList);
+    }
 
+    private void logAndAttachList(String queue, ArrayList<String> actualList, int count, String action) {
+        if (logger.isDebugEnabled()) {
+            logger.debug("List of messages: {}", listToString(actualList));
+        }
+
+        logger.info("Messages {} from queue <{}>: {}", action, queue, count);
+        attachFromList(String.format("Messages(%d) list:", count), actualList);
     }
 
 
-    private void waitForFirstMessage(String queue){
+    private void waitForFirstMessage(String queue, int providedAwaitMs) {
+        try {
+            awaitCustom(providedAwaitMs).untilAsserted(() ->
+                    assertNotEquals(
+                            0,
+                            getNumberOfMessagesInQueueMethod(queue)));
 
-        awaitCustom(awaitMs).untilAsserted(() ->
-                        assertNotEquals(
-                                0,
-                                getNumberOfMessagesInQueueMethod(queue),
-                                MessageFormat.format("Queue <{0}> expected to be not empty but has no messages", queue)));
+        } catch (ConditionTimeoutException e) {
+            throw new ConditionTimeoutException(
+                    MessageFormat.format("Queue <{0}> expected to be not empty but has no messages within {1}",
+                            queue, formatMilliseconds(providedAwaitMs)));
+        }
     }
 
     protected int getNumberOfMessagesInQueueMethod(String queue) {
@@ -317,6 +331,51 @@ public abstract class RabbitAbstract {
         } finally {
             closeChannel(channel);
             closeConnect(connection);
+        }
+    }
+
+    // asserts
+
+    public void seeQueueIsEmptyMethod(String queue, int providedAwaitMs) {
+        try {
+            awaitCustom(providedAwaitMs).untilAsserted(() ->
+                    assertEquals(
+                            0,
+                            getNumberOfMessagesInQueueMethod(queue),
+                            MessageFormat.format("Queue <{0}> expected to be empty but contains messages", queue)));
+        } catch (ConditionTimeoutException e) {
+            fail(
+                    MessageFormat.format(
+                            "Queue <{0}> expected to be empty but has <{1}> messages within {2}",
+                            queue, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
+        }
+    }
+
+    public void seeQueueIsNotEmptyMethod(String queue, int providedAwaitMs) {
+        try {
+            awaitCustom(providedAwaitMs).untilAsserted(() ->
+                    assertNotEquals(
+                            0,
+                            getNumberOfMessagesInQueueMethod(queue)));
+        } catch (ConditionTimeoutException e) {
+            fail(
+                    MessageFormat.format(
+                            "Queue <{0}> expected to be not empty but has no messages within {1}",
+                            queue, formatMilliseconds(providedAwaitMs)));
+        }
+    }
+
+    public void seeQueueMessageCountIsExactlyMethod(String queue, int expectedCount, int providedAwaitMs) {
+        try {
+            awaitCustom(providedAwaitMs).untilAsserted(() ->
+                    assertEquals(
+                            expectedCount,
+                            getNumberOfMessagesInQueueMethod(queue)));
+        } catch (ConditionTimeoutException e) {
+            fail(
+                    MessageFormat.format(
+                            "Count messages from queue <{0}> expected to be EXACTLY <{1}> but got <{2}> within {3}",
+                            queue, expectedCount, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
         }
     }
 

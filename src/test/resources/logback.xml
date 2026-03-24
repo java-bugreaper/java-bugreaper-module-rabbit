@@ -8,8 +8,10 @@
         </encoder>
     </appender>
 
-
     <logger name="com.rabbitmq.client.impl" level="INFO" />
+
+    <logger name="net.bugreaper.core" level="INFO" />
+
     <logger name="bugreaper-module-rabbit" level="DEBUG" />
 
     <root level="INFO">

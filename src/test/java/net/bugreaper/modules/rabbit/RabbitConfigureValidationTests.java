@@ -17,7 +17,7 @@ class RabbitConfigureValidationTests {
     void configMaxMessagesReadTest() {
 
         Throwable exception = assertThrows(IllegalArgumentException.class, () ->
-                rabbit.withMaxConsumeMessages(0));
+                rabbit.setMaxConsumeMessages(0));
 
         assertEquals(
                 "maxMessages too small (can`t bee less 1)",
@@ -29,36 +29,36 @@ class RabbitConfigureValidationTests {
     void configAwaitMsTest() {
 
         Throwable exception = assertThrows(IllegalArgumentException.class, () ->
-                rabbit.withAwaitMs(199));
+                rabbit.setAwaitMs(199));
 
         assertEquals(
                 "awaitMs too small (can`t bee less 200ms)",
                 exception.getMessage(),
-                "Error on config .withAwaitMs validation");
+                "Error on config .setAwaitMs validation");
     }
 
     @Test
     void configMaxConsumeMessagesTest() {
 
         Throwable exception = assertThrows(IllegalArgumentException.class, () ->
-                rabbit.withMaxConsumeMessages(0));
+                rabbit.setMaxConsumeMessages(0));
 
         assertEquals(
                 "maxMessages too small (can`t bee less 1)",
                 exception.getMessage(),
-                "Error on config .withMaxConsumeMessages validation");
+                "Error on config .setMaxConsumeMessages validation");
     }
 
     @Test
     void configConsumerTimeoutMsTest() {
 
         Throwable exception = assertThrows(IllegalArgumentException.class, () ->
-                rabbit.withConsumerTimeoutMs(0));
+                rabbit.setConsumerTimeoutMs(0));
 
         assertEquals(
                 "consumerTimeoutMs too small (can`t bee less 1ms)",
                 exception.getMessage(),
-                "Error on config .withConsumerTimeoutMs validation");
+                "Error on config .setConsumerTimeoutMs validation");
     }
 
 }

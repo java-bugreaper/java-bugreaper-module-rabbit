@@ -4,10 +4,10 @@ import net.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
 import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 import org.awaitility.core.ConditionTimeoutException;
 import org.hamcrest.MatcherAssert;
-import org.hamcrest.core.StringContains;
 import org.junit.jupiter.api.Test;
 import testcontainers.RabbitMqSetup;
 
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.testcontainers.utility.Base58.randomString;
@@ -67,7 +67,7 @@ class RabbitNegativeTests {
         MatcherAssert.assertThat(
                 "Exception on grab message from empty queue",
                 exception.getMessage(),
-                StringContains.containsString("Queue <grab_empty> expected to be not empty but has no messages ==> expected: not equal but was: <0> within 2 seconds"));
+                is("Queue <grab_empty> expected to be not empty but has no messages within 2 seconds"));
     }
 
     @Test

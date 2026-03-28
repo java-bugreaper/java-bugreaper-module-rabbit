@@ -101,8 +101,7 @@ public interface RabbitInt {
      *
      * @param queue   queue name
      * @param message String with message
-     * @throws RabbitHelperException if failed to push message.
-     *                               <p> Not cause error if queue not exists
+     * @throws RabbitHelperException if failed to push message or queue not exist
      */
     void pushToQueue(String queue, String message);
 
@@ -143,79 +142,5 @@ public interface RabbitInt {
      *                               <p> Not cause error if queue exists with same params
      */
     int getQueueMessageCount(String queue);
-
-
-    // Asserts
-
-    /**
-     * Assert that queue is empty
-     *
-     * @param queue queue name
-     * @throws AssertionError        on assert fail
-     * @throws RabbitHelperException on other RabbitMQ errors
-     */
-    void seeQueueIsEmpty(String queue);
-
-    /**
-     * Assert that queue is not empty with await
-     *
-     * @param queue queue name
-     * @throws ConditionTimeoutException on assert fail
-     * @throws RabbitHelperException     on other RabbitMQ errors
-     */
-    void seeQueueIsNotEmpty(String queue);
-
-    /**
-     * Assert that count of messages in queue is equal to expected with await
-     *
-     * @param queue         queue name
-     * @param expectedCount expected count
-     * @throws ConditionTimeoutException on assert fail
-     * @throws RabbitHelperException     on other RabbitMQ errors
-     */
-    void seeQueueMessageCountIsExactly(String queue, int expectedCount);
-
-    /**
-     * Assert that at least message in queue contains JSON (part OR equal)
-     *
-     * @param queue            queue name
-     * @param expectedJsonPart expected JSON part
-     * @throws AssertionError           on assert fail
-     * @throws IllegalArgumentException on wrong JSON type
-     * @throws RabbitHelperException    on other RabbitMQ errors
-     */
-    void seeMessagesContainJson(String queue, String expectedJsonPart);
-
-    /**
-     * Assert that at least one of message in queue equal expected JSON
-     *
-     * @param queue        queue name
-     * @param expectedJson expected JSON
-     * @throws AssertionError           on assert fail
-     * @throws IllegalArgumentException on wrong JSON type
-     * @throws RabbitHelperException    on other RabbitMQ errors
-     */
-    void seeMessagesHaveEqualJson(String queue, String expectedJson);
-
-    /**
-     * Assert that at least one of messages in queue equal to string
-     *
-     * @param queue        queue name
-     * @param expectedText expected string
-     * @throws AssertionError        on assert fail
-     * @throws RabbitHelperException on other RabbitMQ errors
-     */
-    void seeMessagesHaveEqualText(String queue, String expectedText);
-
-    /**
-     * Assert that at least one of messages in queue contains string
-     *
-     * @param queue        queue name
-     * @param expectedPart expected string part
-     * @throws AssertionError        on assert fail
-     * @throws RabbitHelperException on other RabbitMQ errors
-     */
-    void seeMessagesContainText(String queue, String expectedPart);
-
 
 }

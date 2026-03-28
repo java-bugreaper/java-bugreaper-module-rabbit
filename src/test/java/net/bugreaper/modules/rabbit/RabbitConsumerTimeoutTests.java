@@ -11,7 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class RabbitConsumerTimeoutTests {
 
-    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit().withConsumerTimeoutMs(2).withMaxConsumeMessages(100);
+    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit().setConsumerTimeoutMs(2).setMaxConsumeMessages(100);
 
 
     @Test
@@ -30,7 +30,7 @@ class RabbitConsumerTimeoutTests {
         MatcherAssert.assertThat(
                 "Exception on grab queue by consumer timeout",
                 exception.getMessage(),
-                StringContains.containsString("Consuming stopped, time limit reached: 2 milliseconds (use withConsumerTimeoutMs if need)"));
+                StringContains.containsString("Consuming stopped, time limit reached: 2 milliseconds (use setConsumerTimeoutMs if need)"));
     }
 
 }

@@ -79,5 +79,33 @@ class RabbitLogTests {
                 StringContains.containsString(expectedLog));
     }
 
+    @Test
+    void testWarningLogOnMessageLimit() {
 
+        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(1);
+
+        Logger logger = (Logger) LoggerFactory.getLogger(LOGGER_NAME);
+        logger.setLevel(Level.WARN);
+        logger.addAppender(memoryAppender);
+
+        memoryAppender.setContext((LoggerContext) LoggerFactory.getILoggerFactory());
+        memoryAppender.start();
+
+        final String queue = "test_max_message_log";
+        rabbitOne.declareQueue(queue);
+        rabbitOne.pushToQueue(queue, "dummy1");
+        rabbitOne.pushToQueue(queue, "dummy2");
+
+        rabbitOne.grabMessagesFromQueue(queue)
+                .seeListHasExactlyCount(1);
+
+        String expectedLog = String.format("""
+                    Count of messages in queue <%s>: more than maxMessages(%d) in config
+                    only last messages will be consumed (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')""", queue, 1);
+
+        assertThat(
+                "Check consumed count WARN",
+                memoryAppender.getLoggedEvents().toString(),
+                StringContains.containsString(expectedLog));
+    }
 }

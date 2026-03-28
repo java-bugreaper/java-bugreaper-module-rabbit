@@ -2,20 +2,19 @@ package net.bugreaper.modules.rabbit;
 
 import net.bugreaper.core.assertable.AssertableStringList;
 import net.bugreaper.core.config.YamlUtils;
+import net.bugreaper.modules.rabbit.interfaces.RabbitAsserts;
 import net.bugreaper.modules.rabbit.interfaces.RabbitConfig;
 import net.bugreaper.modules.rabbit.interfaces.RabbitInt;
 import net.bugreaper.modules.rabbit.setup.RabbitAbstract;
 import io.qameta.allure.Step;
 
-import java.text.MessageFormat;
 import java.util.Map;
-
-import static net.bugreaper.core.utils.AwaitUtils.awaitCustom;
-import static org.junit.jupiter.api.Assertions.*;
 
 
 /**
  * This class consists methods that operate with RabbitMq
+ *
+ * <p>For one instance run recommended: {@code Rabbit rabbit = Rabbit.getInstance()}</p>
  *
  * <p><b>Interaction:</b>
  * <p> Exchanges:
@@ -47,14 +46,26 @@ import static org.junit.jupiter.api.Assertions.*;
  * {@link Rabbit#seeMessagesHaveEqualText(String, String)}
  *
  * <p> for testing recommended clean queues before test
- * <p> grab messages limited, by default {@link RabbitAbstract#maxConsumedMessages} (grab last messages) (can be changed by {@link Rabbit#withMaxConsumeMessages(int)})
- * <p> Await for first message, by default {@link RabbitAbstract#awaitMs} (can be changed by {@link Rabbit#withAwaitMs(int)})
+ * <p> grab messages limited, by default {@link RabbitAbstract#maxConsumedMessages} (grab last messages) (can be changed by {@link Rabbit#setMaxConsumeMessages(int)})
+ * <p> Await for first message, by default {@link #awaitMs} (can be changed by {@link Rabbit#setAwaitMs(int)})
  *
  * @author Oleksii Betin "ambu550"
  * @since 0.0.1
  */
-@SuppressWarnings("squid:S5960")
-public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
+public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, RabbitConfig {
+
+    private static Rabbit instance;
+
+    /**
+     * specific ms await in specific assert (configure with {@link #withAwaitMs(int)})
+     */
+    private final ThreadLocal<Integer> specificAwaitMs = ThreadLocal.withInitial(() -> 0);
+
+    /**
+     * default ms await in tests
+     */
+    protected int awaitMs = 2000;
+
 
     /**
      * @param host     RabbitMQ ip\host
@@ -68,6 +79,17 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
                   String password) {
 
         super(host, port, username, password);
+    }
+
+    /**
+     * Run {@link #Rabbit()} from config in one instance
+     */
+    public static Rabbit getInstance() {
+        if (instance == null) {
+            instance = new Rabbit();
+        }
+
+        return instance;
     }
 
     /**
@@ -111,38 +133,50 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
         //optional config fields
         Object awaitVal = YamlUtils.getValueByPath("modules.rabbit.await", true);
         if (awaitVal instanceof Number number) {
-            withAwaitMs(number.intValue());
+            setAwaitMs(number.intValue());
         }
         Object maxConsumedMessagesVal = YamlUtils.getValueByPath("modules.rabbit.max-consumed-messages", true);
         if (maxConsumedMessagesVal instanceof Number number) {
-            withMaxConsumeMessages(number.intValue());
+            setMaxConsumeMessages(number.intValue());
         }
         Object consumerTimeoutMsVal = YamlUtils.getValueByPath("modules.rabbit.max-consumer-timeout", true);
         if (consumerTimeoutMsVal instanceof Number number) {
-            withConsumerTimeoutMs(number.intValue());
+            setConsumerTimeoutMs(number.intValue());
         }
     }
 
     //setters
 
-    public Rabbit withAwaitMs(int awaitMs) {
-        if (awaitMs < 200){
+    @Override
+    public Rabbit setAwaitMs(int awaitMs) {
+        if (awaitMs < 200) {
             throw new IllegalArgumentException("awaitMs too small (can`t bee less 200ms)");
         }
         this.awaitMs = awaitMs;
         return this;
     }
 
-    public Rabbit withMaxConsumeMessages(int maxMessages) {
-        if (maxMessages < 1){
+    @Override
+    public Rabbit withAwaitMs(int specificAwaitMs) {
+        if (specificAwaitMs < 200) {
+            throw new IllegalArgumentException("specificAwaitMs too small (can`t bee less 200ms)");
+        }
+        this.specificAwaitMs.set(specificAwaitMs);
+        return this;
+    }
+
+    @Override
+    public Rabbit setMaxConsumeMessages(int maxMessages) {
+        if (maxMessages < 1) {
             throw new IllegalArgumentException("maxMessages too small (can`t bee less 1)");
         }
         this.maxConsumedMessages = maxMessages;
         return this;
     }
 
-    public Rabbit withConsumerTimeoutMs(int consumerTimeoutMs) {
-        if (consumerTimeoutMs < 1){
+    @Override
+    public Rabbit setConsumerTimeoutMs(int consumerTimeoutMs) {
+        if (consumerTimeoutMs < 1) {
             throw new IllegalArgumentException("consumerTimeoutMs too small (can`t bee less 1ms)");
         }
         this.consumerTimeoutMs = consumerTimeoutMs;
@@ -151,16 +185,17 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
 
     //getters
 
+    @Override
     public String getConfigSummary() {
         String info = String.format("""
-        %s:
-            host=%s
-            port=%d
-            username=%s
-            password=%s
-            awaitMs=%d
-            maxConsumedMessages=%d
-            consumerTimeoutMs=%d%n""",
+                        %s:
+                            host=%s
+                            port=%d
+                            username=%s
+                            password=%s
+                            awaitMs=%d
+                            maxConsumedMessages=%d
+                            consumerTimeoutMs=%d%n""",
                 this.getClass().getSimpleName(), host, port, username, password,
                 awaitMs, maxConsumedMessages, consumerTimeoutMs);
 
@@ -169,115 +204,134 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitConfig {
     }
 
 
+    @Override
     @Step("(Rabbit) Push message to Queue: <{queue}>")
     public void pushToQueue(String queue, String message) {
         pushToQueueMethod(queue, message);
     }
 
+    @Override
     @Step("(Rabbit) Push message to Exchange: <{exchange}> with routingKey: <{routingKey}>")
     public void pushToExchange(String exchange, String routingKey, String message) {
         pushToExchangeMethod(exchange, routingKey, message);
     }
 
+    @Override
     @Step("(Rabbit)[ASSERT] Queue: <{queue}> is empty")
     public void seeQueueIsEmpty(String queue) {
-        assertEquals(
-                0,
-                getQueueMessageCount(queue),
-                MessageFormat.format("Queue <{0}> expected to be empty but contains messages", queue));
+        seeQueueIsEmptyMethod(queue, await());
     }
 
+    @Override
     @Step("(Rabbit)[ASSERT] Queue: <{queue}> is NOT empty")
     public void seeQueueIsNotEmpty(String queue) {
-        awaitCustom(awaitMs).untilAsserted(() ->
-                         assertNotEquals(
-                                0,
-                                getQueueMessageCount(queue),
-                                MessageFormat.format("Queue <{0}> expected to be not empty but contains no messages", queue)));
+        seeQueueIsNotEmptyMethod(queue, await());
     }
 
+    @Override
     @Step("(Rabbit)[ASSERT] Queue: <{queue}> contains {expectedCount} messages")
     public void seeQueueMessageCountIsExactly(String queue, int expectedCount) {
-
-        awaitCustom(awaitMs).untilAsserted(() ->
-                        assertEquals(
-                                expectedCount,
-                                getQueueMessageCount(queue),
-                                MessageFormat.format("Count messages from Queue <{0}> expected to be {1}", queue, expectedCount)));
+        seeQueueMessageCountIsExactlyMethod(queue,expectedCount, await());
     }
 
+    @Override
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS expected text")
     public void seeMessagesHaveEqualText(String queue, String expectedText) {
         grabMessagesFromQueue(queue)
                 .seeListAnyEquals(expectedText);
     }
 
+    @Override
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS expected text")
     public void seeMessagesContainText(String queue, String expectedPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContains(expectedPart);
     }
 
+    @Override
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS expected JSON")
     public void seeMessagesHaveEqualJson(String queue, String expectedJson) {
         grabMessagesFromQueue(queue)
                 .seeListAnyEqualsJson(expectedJson);
     }
 
+    @Override
     @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS expected JSON")
     public void seeMessagesContainJson(String queue, String expectedJsonPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContainsJson(expectedJsonPart);
     }
 
+    @Override
     public int getQueueMessageCount(String queue) {
         return getNumberOfMessagesInQueueMethod(queue);
     }
 
+    @Override
     @Step("(Rabbit) Declare Queue: <{queue}>")
     public void declareQueue(String queue) {
         declareQueueMethod(queue, false, false, false, null);
     }
 
 
+    @Override
     @Step("(Rabbit) Declare Queue: <{queue}>")
     public void declareQueue(String queue, boolean durable, boolean exclusive, boolean autoDelete, Map<String, Object> arguments) {
         declareQueueMethod(queue, durable, exclusive, autoDelete, arguments);
     }
 
+    @Override
     @Step("(Rabbit) Declare Exchange: <{exchange}>")
     public void declareExchange(String exchange, String exchangeType) {
-        declareExchangeMethod( exchange, exchangeType);
+        declareExchangeMethod(exchange, exchangeType);
     }
 
+    @Override
     @Step("(Rabbit) Bind Queue: <{queue}> to Exchange: <{exchange}> by key: <{routingKey}>")
     public void bindQueue(String queue, String exchange, String routingKey) {
         bindQueueMethod(queue, exchange, routingKey);
     }
 
+    @Override
     @Step("(Rabbit) Purge Queue: <{queue}>")
     public void purgeQueue(String queue) {
         purgeQueueMethod(queue);
     }
 
+    @Override
     @Step("(Rabbit) Delete Queue: <{queue}>")
     public void deleteQueue(String queue) {
         deleteQueueMethod(queue);
     }
 
+    @Override
     @Step("(Rabbit) Delete Exchange: <{exchange}>")
     public void deleteExchange(String exchange) {
         deleteExchangeMethod(exchange);
     }
 
+    @Override
     @Step("(Rabbit) Grab messages from queue: <{queue}>")
     public AssertableStringList grabMessagesFromQueue(String queue) {
-        return grabMessagesFromQueueMethod(queue);
+        return grabMessagesFromQueueMethod(queue, await());
     }
 
+    @Override
     @Step("(Rabbit) Read messages from queue: <{queue}>")
     public AssertableStringList readMessagesFromQueue(String queue) {
         return readMessagesFromQueueMethod(queue);
+    }
+
+    // private sub-methods
+
+    private int await() {
+        if (specificAwaitMs.get() != 0) {
+            int result = specificAwaitMs.get();
+            specificAwaitMs.remove();
+            return result;
+        } else {
+            return awaitMs;
+        }
     }
 
 }

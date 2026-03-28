@@ -5,28 +5,42 @@ import net.bugreaper.modules.rabbit.Rabbit;
 public interface RabbitConfig {
 
     /**
-     * Overrides the awaitMs default
+     * Configure global await for asserts with await or consumers
+     *
      * @param awaitMs ms wait for first message
-     * @return this
+     * @return this instance for method chaining
+     * @throws IllegalArgumentException on invalid setup
+     */
+    Rabbit setAwaitMs(int awaitMs);
+
+    /**
+     * Configure await for next assert (or consumer) with await (than await rollback to global)
+     * global {@link #setAwaitMs(int)} will be ignored
+     *
+     * @param awaitMs ms await
+     * @return this instance for method chaining
      * @throws IllegalArgumentException on invalid setup
      */
     Rabbit withAwaitMs(int awaitMs);
 
+
     /**
      * Overrides the maxConsumedMessages default
+     *
      * @param maxMessages max count of messages from end that will be consumed before break
-     * @return this
+     * @return this instance for method chaining
      * @throws IllegalArgumentException on invalid setup
      */
-    Rabbit withMaxConsumeMessages(int maxMessages);
+    Rabbit setMaxConsumeMessages(int maxMessages);
 
     /**
      * Overrides the consumerTimeoutMs default
+     *
      * @param consumerTimeoutMs ms timeout for consumer
-     * @return this
+     * @return this instance for method chaining
      * @throws IllegalArgumentException on invalid setup
      */
-    Rabbit withConsumerTimeoutMs(int consumerTimeoutMs);
+    Rabbit setConsumerTimeoutMs(int consumerTimeoutMs);
 
     /**
      * Returns and logs (at INFO level) a human-readable summary of all resolved

@@ -11,7 +11,7 @@ import static org.hamcrest.Matchers.*;
 class RabbitMultipleTests {
 
     private final RabbitMqSetup setup = RabbitMqSetup.getInstance();
-    private final Rabbit rabbit = setup.getRabbit().withAwaitMs(3000);
+    private final Rabbit rabbit = setup.getRabbit().setAwaitMs(3000);
 
     @Test
     void testStringMatchers() {
@@ -36,7 +36,7 @@ class RabbitMultipleTests {
 
     @Test
     void testJsonEqualsTwoTimesInOneTestDirectAndFileAndOneMessageIsBroken() {
-        Rabbit rabbitTree = rabbit.withMaxConsumeMessages(3);
+        Rabbit rabbitTree = rabbit.setMaxConsumeMessages(3);
 
         final String queue = "test_json_1";
         rabbitTree.declareQueue(queue);
@@ -166,7 +166,7 @@ class RabbitMultipleTests {
 
     @Test
     void testReadFromQueue() {
-        Rabbit rabbitOne = rabbit.withMaxConsumeMessages(1);
+        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(1);
 
         final String queue = "test_read";
         rabbitOne.declareQueue(queue);
@@ -182,7 +182,7 @@ class RabbitMultipleTests {
 
     @Test
     void testGrabFromQueueOnlyLatAndCleanQueue() {
-        Rabbit rabbitOne = rabbit.withMaxConsumeMessages(1);
+        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(1);
 
         final String queue = "test_read2";
         rabbitOne.declareQueue(queue);

@@ -8,7 +8,7 @@ public class RabbitHelperConnectException extends RuntimeException {
     /**
      * Basic connections exception for Rabbit helper
      *
-     * @param cause
+     * @param cause The underlying cause that triggered this exception
      */
     public RabbitHelperConnectException(Throwable cause) {
         super(cause);
@@ -17,8 +17,8 @@ public class RabbitHelperConnectException extends RuntimeException {
     /**
      * Basic connections exception for Rabbit helper
      *
-     * @param message
-     * @param cause
+     * @param message A descriptive message explaining the error
+     * @param cause The underlying cause that triggered this exception
      */
     public RabbitHelperConnectException(String message, Throwable cause) {
         super(message, cause);

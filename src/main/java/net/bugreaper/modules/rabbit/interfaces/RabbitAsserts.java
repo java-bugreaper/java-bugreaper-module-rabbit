@@ -5,7 +5,8 @@ import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 
 
 /**
- * Interface with public methods for RabbitMQ asserts
+ * Interface describes methods responsible for helper assertions.
+ * Validates that all required methods are implemented.
  */
 public interface RabbitAsserts {
 

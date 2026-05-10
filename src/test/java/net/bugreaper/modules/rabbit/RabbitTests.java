@@ -141,6 +141,21 @@ class RabbitTests {
         rabbit.seeMessagesHaveEqualJson(queue, lastMessage);
     }
 
+    @Test
+    void grabAndJsonContainsExtendedTest() {
+        String queue = "json_1";
+
+        rabbit.declareQueue(queue);
+        rabbit.pushToQueue(queue, """
+                {"id": 15, "text": "some15"}""");
+
+        rabbit.grabMessagesFromQueue(queue)
+                .seeListAnyContainsExtendedJson("""
+                        {
+                        "id:>": 10,
+                        "text:regex": "some.*"
+                        }""");
+    }
 
 
     @Test

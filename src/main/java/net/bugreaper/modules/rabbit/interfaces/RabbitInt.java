@@ -9,7 +9,8 @@ import org.awaitility.core.ConditionTimeoutException;
 import java.util.Map;
 
 /**
- * Interface with public methods for interact with RabbitMQ
+ * Interface defines methods for facilitating helper interactions.
+ * Validates that all required methods are implemented.
  */
 public interface RabbitInt {
 

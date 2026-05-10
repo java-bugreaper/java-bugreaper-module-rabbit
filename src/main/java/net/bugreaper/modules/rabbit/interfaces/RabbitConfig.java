@@ -2,6 +2,10 @@ package net.bugreaper.modules.rabbit.interfaces;
 
 import net.bugreaper.modules.rabbit.Rabbit;
 
+/**
+ * Interface that defines helper configuration methods for helper operations.
+ * Validates that all required methods are implemented.
+ */
 public interface RabbitConfig {
 
     /**

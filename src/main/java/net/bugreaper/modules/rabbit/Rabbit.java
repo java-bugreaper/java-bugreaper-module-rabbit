@@ -50,7 +50,7 @@ import java.util.Map;
  * <p> Await for first message, by default {@link #awaitMs} (can be changed by {@link Rabbit#setAwaitMs(int)})
  *
  * @author Oleksii Betin "ambu550"
- * @since 0.0.1
+ * @since 1.0.0
  */
 public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, RabbitConfig {
 
@@ -82,9 +82,13 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
     }
 
     /**
-     * Run {@link #Rabbit()} from config in one instance
+     * Returns the instance of {@link Rabbit} with config builder {@link #Rabbit()}.
+     * <p>
+     * This implementation is thread-safe using method-level synchronization.
+     *
+     * @return the singleton instance of {@link Rabbit}
      */
-    public static Rabbit getInstance() {
+    public static synchronized Rabbit getInstance() {
         if (instance == null) {
             instance = new Rabbit();
         }

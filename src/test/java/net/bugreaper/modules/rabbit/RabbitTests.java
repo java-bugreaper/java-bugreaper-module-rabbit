@@ -1,6 +1,12 @@
 package net.bugreaper.modules.rabbit;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import net.bugreaper.core.utils.AllureAssert;
+import net.bugreaper.core.utils.AllureResultLoader;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import testcontainers.RabbitMqSetup;
 
 import java.util.concurrent.CompletableFuture;
@@ -9,6 +15,7 @@ import static java.lang.Thread.sleep;
 
 
 @SuppressWarnings("squid:S2699")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class RabbitTests {
 
     private final RabbitMqSetup setup = RabbitMqSetup.getInstance();
@@ -60,6 +67,7 @@ class RabbitTests {
         rabbit.seeQueueIsNotEmpty(queue1);
         rabbit.seeQueueIsEmpty(queue2);
     }
+
 
     @Test
     void createQueue_pushMessageToQueue_checkLastMessageEqual() {
@@ -142,18 +150,46 @@ class RabbitTests {
     }
 
     @Test
+    @Order(1)
     void grabAndJsonContainsExtendedTest() {
         String queue = "json_1";
 
         rabbit.declareQueue(queue);
+
+        rabbit.pushToQueue(queue, "dummy_message");
         rabbit.pushToQueue(queue, """
                 {"id": 15, "text": "some15"}""");
 
         rabbit.grabMessagesFromQueue(queue)
                 .seeListAnyContainsExtendedJson("""
                         {
-                        "id:>": 10,
-                        "text:regex": "some.*"
+                            "id:>": 10,
+                            "text:regex": "some.*"
+                        }""");
+    }
+
+    @Test
+    @Order(2)
+    void allureForListCheck() {
+        JsonNode result = AllureResultLoader.loadByTestName("grabAndJsonContainsExtendedTest");
+
+        AllureAssert.assertThat(result)
+                .hasStep("(Rabbit) Grab messages from queue: <json_1>")
+                //list reversed!
+                .hasAttachment("Messages(2) list:", """
+                        [
+                        {"id": 15, "text": "some15"}
+                        
+                        -----------
+                        
+                        dummy_message
+                        ]""")
+
+                .hasStep("(Assert) List have JSON CONTAINS (EXTENDED) part:")
+                .hasAttachment("expected json with options", """
+                        {
+                            "id:>": 10,
+                            "text:regex": "some.*"
                         }""");
     }
 

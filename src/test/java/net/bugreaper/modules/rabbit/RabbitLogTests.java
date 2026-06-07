@@ -1,21 +1,30 @@
 package net.bugreaper.modules.rabbit;
 
 import ch.qos.logback.classic.Level;
-import ch.qos.logback.classic.Logger;
-import ch.qos.logback.classic.LoggerContext;
-import helpers.MemoryAppender;
+import net.bugreaper.core.utils.LogWatcher;
+import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.StringContains;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.slf4j.LoggerFactory;
 import testcontainers.RabbitMqSetup;
 
-import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 class RabbitLogTests {
 
-    private static final MemoryAppender memoryAppender = new MemoryAppender();
-    private static final  String LOGGER_NAME = "bugreaper-module-rabbit";
+    private LogWatcher logWatcher;
+    @BeforeEach
+    void setup() {
+        logWatcher = new LogWatcher("bugreaper-module-rabbit", Level.DEBUG);
+    }
+
+    @AfterEach
+    void tearDown() {
+        logWatcher.detach();
+    }
+
 
     private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
 
@@ -23,89 +32,110 @@ class RabbitLogTests {
     @Test
     void testCountConsumedMessagesLog() {
 
-        Logger logger = (Logger) LoggerFactory.getLogger(LOGGER_NAME);
-        logger.setLevel(Level.INFO);
-        logger.addAppender(memoryAppender);
-
-        memoryAppender.setContext((LoggerContext) LoggerFactory.getILoggerFactory());
-        memoryAppender.start();
-
         String queue = "some_log_queue";
-
 
         rabbit.declareQueue(queue);
         rabbit.purgeQueue(queue);
+
+
         rabbit.pushToQueue(queue, "test_message");
         rabbit.pushToQueue(queue, "test_message2");
-        rabbit.pushToQueue(queue, "test_message3");
 
         rabbit.grabMessagesFromQueue(queue)
-                .seeListHasExactlyCount(3);
+                .seeListHasExactlyCount(2);
 
-        String expectedLog = String.format("Messages consumed from queue <%s>: %d", queue, 3);
+        assertEquals(
+                String.format("""
+                [[INFO] Messages consumed from queue <%s>: %d]""", queue, 2),
+                logWatcher.getLoggedEvents(Level.INFO).toString());
 
-        assertThat(
-                "Check consumed queue count INFO",
-                memoryAppender.getLoggedEvents().toString(),
-                StringContains.containsString(expectedLog));
+        MatcherAssert.assertThat(
+                "reversed list",
+                logWatcher.getLoggedEvents(Level.DEBUG).toString(),
+                StringContains.containsString("""
+                        List of messages: [
+                        test_message2
+                        
+                        -----------
+                        
+                        test_message
+                        ]"""));
     }
 
     @Test
     void testCountReadMessagesLog() {
 
-        Logger logger = (Logger) LoggerFactory.getLogger(LOGGER_NAME);
-        logger.setLevel(Level.INFO);
-        logger.addAppender(memoryAppender);
-
-        memoryAppender.setContext((LoggerContext) LoggerFactory.getILoggerFactory());
-        memoryAppender.start();
+        // setConsumerTimeoutMs ignored in readMessagesFromQueue
+        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(1).setConsumerTimeoutMs(1);
 
         String queue = "some_log_queue2";
 
 
-        rabbit.declareQueue(queue);
-        rabbit.purgeQueue(queue);
-        rabbit.pushToQueue(queue, "test_message");
-        rabbit.pushToQueue(queue, "test_message2");
+        rabbitOne.declareQueue(queue);
+        rabbitOne.purgeQueue(queue);
+        rabbitOne.pushToQueue(queue, "test_message");
+        rabbitOne.pushToQueue(queue, "test_message2");
 
-        rabbit.readMessagesFromQueue(queue)
+        rabbitOne.readMessagesFromQueue(queue)
                 .seeListHasExactlyCount(2);
 
-        String expectedLog = String.format("Messages read from queue <%s>: %d", queue, 2);
+        assertEquals(
+                String.format("""
+                [[INFO] Messages read from queue <%s>: %d]""", queue, 2),
+                logWatcher.getLoggedEvents(Level.INFO).toString());
 
-        assertThat(
-                "Check consumed queue count INFO",
-                memoryAppender.getLoggedEvents().toString(),
-                StringContains.containsString(expectedLog));
+        MatcherAssert.assertThat(
+                "reversed full list",
+                logWatcher.getLoggedEvents(Level.DEBUG).toString(),
+                StringContains.containsString("""
+                        List of messages: [
+                        test_message2
+                        
+                        -----------
+                        
+                        test_message
+                        ]"""));
     }
 
     @Test
     void testWarningLogOnMessageLimit() {
 
-        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(1);
-
-        Logger logger = (Logger) LoggerFactory.getLogger(LOGGER_NAME);
-        logger.setLevel(Level.WARN);
-        logger.addAppender(memoryAppender);
-
-        memoryAppender.setContext((LoggerContext) LoggerFactory.getILoggerFactory());
-        memoryAppender.start();
+        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(2);
 
         final String queue = "test_max_message_log";
         rabbitOne.declareQueue(queue);
         rabbitOne.pushToQueue(queue, "dummy1");
         rabbitOne.pushToQueue(queue, "dummy2");
+        rabbitOne.pushToQueue(queue, "dummy3");
 
         rabbitOne.grabMessagesFromQueue(queue)
-                .seeListHasExactlyCount(1);
+                .seeListHasExactlyCount(2)
+                .seeListAnyEquals("dummy2")
+                .seeListAnyEquals("dummy3");
 
-        String expectedLog = String.format("""
-                    Count of messages in queue <%s>: more than maxMessages(%d) in config
-                    only last messages will be consumed (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')""", queue, 1);
+        assertEquals(
+                String.format("""
+                [[WARN] Count of messages in queue <%s> is <%d>: more than maxMessages(%d) in config
+                only last messages will be consumed to list (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')]""",
+                        queue, 3, 2),
+                logWatcher.getLoggedEvents(Level.WARN).toString());
 
-        assertThat(
-                "Check consumed count WARN",
-                memoryAppender.getLoggedEvents().toString(),
-                StringContains.containsString(expectedLog));
+        assertEquals(
+                String.format("""
+                [[INFO] Messages consumed from queue <%s>: %d]""", queue, 2),
+                logWatcher.getLoggedEvents(Level.INFO).toString());
+
+        MatcherAssert.assertThat(
+                "reversed list",
+                logWatcher.getLoggedEvents(Level.DEBUG).toString(),
+                StringContains.containsString("""
+                        List of messages: [
+                        dummy3
+                        
+                        -----------
+                        
+                        dummy2
+                        ]"""));
     }
+
 }

@@ -11,8 +11,7 @@ import org.slf4j.LoggerFactory;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
-import java.util.ArrayList;
-import java.util.Map;
+import java.util.*;
 
 import static net.bugreaper.core.allurereporter.AllureReporter.attachFromList;
 import static net.bugreaper.core.allurereporter.AllureReporter.attachJson;
@@ -65,13 +64,13 @@ public abstract class RabbitAbstract {
         //wait for first message
         waitForFirstMessage(queue, providedAwaitMs);
 
-        ArrayList<String> actualList = new ArrayList<>();
         Connection connection = connect();
         Channel channel = getChannel(connection);
 
 
-        int count = 0;
-        boolean moreThanMax = false;
+        // add messages to list
+        Deque<String> resultList = new ArrayDeque<>();
+
 
         try {
             long startTime = System.currentTimeMillis();
@@ -89,31 +88,36 @@ public abstract class RabbitAbstract {
                 }
 
                 String body = new String(response.getBody());
-                actualList.add(body);
-
-                //remove messages from start
-                if (actualList.size() > maxConsumedMessages) {
-                    moreThanMax = true;
-                    actualList.remove(0);
-                }
+                resultList.add(body);
 
                 String message = new String(response.getBody(), StandardCharsets.UTF_8);
 
                 logger.debug("Add message to list: {}", message);
 
-                count++;
+
             }
         } catch (IOException e) {
             throw new RabbitHelperException(e);
+        } finally {
+            closeChannel(channel);
+            closeConnect(connection);
         }
 
-        closeChannel(channel);
-        closeConnect(connection);
-
-        if (moreThanMax) {
+        if (resultList.size() > maxConsumedMessages){
             logger.warn("""
-                    Count of messages in queue <{}>: more than maxMessages({}) in config
-                    only last messages will be consumed (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')""", queue, maxConsumedMessages);
+                    Count of messages in queue <{}> is <{}>: more than maxMessages({}) in config
+                    only last messages will be consumed to list (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')""", queue, resultList.size(), maxConsumedMessages);
+        }
+
+
+        // cut oldest messages out of resultList and reverse list (newest first)
+        List<String> actualList = new ArrayList<>(maxConsumedMessages);
+        Iterator<String> it = resultList.descendingIterator();
+
+        int count = 0;
+        while (it.hasNext() && count < maxConsumedMessages) {
+            actualList.add(it.next());
+            count++;
         }
 
         logAndAttachList(queue, actualList, count, "consumed");
@@ -121,15 +125,15 @@ public abstract class RabbitAbstract {
         return new AssertableStringList(actualList);
     }
 
+
     protected AssertableStringList readMessagesFromQueueMethod(String queue) {
 
-        ArrayList<String> actualList = new ArrayList<>();
+        Deque<String> resultList = new ArrayDeque<>();
 
         Connection connection = connect();
         Channel channel = getChannel(connection);
 
 
-        int count = 0;
         try {
             while (true) {
 
@@ -143,23 +147,30 @@ public abstract class RabbitAbstract {
                 String message = new String(response.getBody(), StandardCharsets.UTF_8);
 
                 logger.debug("Add message to list: {}", message);
-                actualList.add(message);
+                resultList.add(message);
 
-                count++;
             }
         } catch (IOException e) {
             throw new RabbitHelperException(e);
+        } finally {
+            closeChannel(channel);
+            closeConnect(connection);
         }
-        closeChannel(channel);
-        closeConnect(connection);
+
+        // cut oldest messages out of resultList and reverse list (newest first)
+        List<String> actualList = new ArrayList<>(maxConsumedMessages);
+
+        for (Iterator<String> it = resultList.descendingIterator(); it.hasNext();) {
+            actualList.add(it.next());
+        }
 
 
-        logAndAttachList(queue, actualList, count, "read");
+        logAndAttachList(queue, actualList, actualList.size(), "read");
 
         return new AssertableStringList(actualList);
     }
 
-    private void logAndAttachList(String queue, ArrayList<String> actualList, int count, String action) {
+    private void logAndAttachList(String queue, List<String> actualList, int count, String action) {
         if (logger.isDebugEnabled()) {
             logger.debug("List of messages: {}", listToString(actualList));
         }
@@ -277,7 +288,7 @@ public abstract class RabbitAbstract {
 
         try {
             channel.queueBind(queue, exchange, routingKey);
-            logger.debug("Queue \"{}\" bound to exchange \"{}\", with routing-key \"{}\" successfully", queue, exchange, routingKey);
+            logger.debug("Queue <{}> bound to exchange <{}>, with routing-key <{}> successfully", queue, exchange, routingKey);
         } catch (Exception e) {
             throw new RabbitHelperException("Failed to bind Queue: " + queue, e);
         } finally {
@@ -292,7 +303,7 @@ public abstract class RabbitAbstract {
 
         try {
             channel.exchangeDelete(exchange);
-            logger.debug("Exchange \"{}\" deleted", exchange);
+            logger.debug("Exchange <{}> deleted", exchange);
         } catch (Exception e) {
             logger.error("Failed to delete Exchange: {}", exchange);
             throw new RabbitHelperException(e);
@@ -308,7 +319,7 @@ public abstract class RabbitAbstract {
 
         try {
             channel.queuePurge(queue);
-            logger.debug("Queue \"{}\" purged successfully", queue);
+            logger.debug("Queue <{}> purged successfully", queue);
         } catch (Exception e) {
             logger.error("Failed to purge Queue: {}", queue);
             throw new RabbitHelperException("Failed to purge Queue: " + queue, e);
@@ -324,7 +335,7 @@ public abstract class RabbitAbstract {
 
         try {
             channel.queueDelete(queue);
-            logger.debug("Queue \"{}\" deleted", queue);
+            logger.debug("Queue <{}> deleted", queue);
         } catch (Exception e) {
             logger.error("Failed to delete Queue: {}", queue);
             throw new RabbitHelperException(e);
@@ -409,7 +420,7 @@ public abstract class RabbitAbstract {
         try {
             if (channel.isOpen()) {
                 channel.close();
-                logger.debug("Channel closed: {} ", channel);
+                logger.debug("Channel closed: {}", channel);
             }
         } catch (Exception e) {
             logger.error("Failed to close channel: {}", channel);
@@ -421,7 +432,7 @@ public abstract class RabbitAbstract {
         try {
             if (connection.isOpen()) {
                 connection.close();
-                logger.debug("Connection closed: {} ", connection);
+                logger.debug("Connection closed: {}", connection);
             }
         } catch (Exception e) {
             logger.error("Failed to close connect: {}", connection);

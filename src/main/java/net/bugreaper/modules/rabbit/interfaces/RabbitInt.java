@@ -32,7 +32,7 @@ public interface RabbitInt {
      *
      * @param exchange exchange name
      * @throws RabbitHelperException if failed to delete exchange.
-     *                               <p> Not cause error if queue not exists
+     *                               <p> Not cause error if exchange not exists
      */
     void deleteExchange(String exchange);
 
@@ -42,8 +42,7 @@ public interface RabbitInt {
      * @param exchange   exchange name
      * @param routingKey routing-key
      * @param message    String with message
-     * @throws RabbitHelperException if failed to push message.
-     *                               <p> Not cause error if exchange not exists
+     * @throws RabbitHelperException if failed to push message or if exchange not exists
      */
     void pushToExchange(String exchange, String routingKey, String message);
 
@@ -94,6 +93,7 @@ public interface RabbitInt {
      *
      * @param queue queue name
      * @throws RabbitHelperException if failed to delete queue
+     * <p>Not cause error if queue not exists</p>
      */
     void deleteQueue(String queue);
 
@@ -109,8 +109,10 @@ public interface RabbitInt {
     // Get data
 
     /**
-     * Grab messages to list (with await for first message)
-     * <p> count of last messages set in config or actual count (if actual less than param in config)
+     * Grab messages to list
+     * <p><b>wait for first message</b>
+     * <p>Max count of messages set in config (grab last messages)</p>
+     * <p>List will be reversed (newest messages first - for fast tests)</p>
      *
      * @param queue queue name
      * @return  {@link AssertableStringList}
@@ -124,6 +126,7 @@ public interface RabbitInt {
     /**
      * Read messages to list
      * <p> no awaiting no limits, <b>left messages in queue after read</b>
+     * <p>List will be reversed (newest messages first - for fast tests)</p>
      *
      * @param queue queue name
      * @return  {@link AssertableStringList}
@@ -135,12 +138,11 @@ public interface RabbitInt {
     AssertableStringList readMessagesFromQueue(String queue);
 
     /**
-     * Count number of messages in queue
+     * Return number of messages in queue
      *
      * @param queue queue name
      * @return int with messages count
      * @throws RabbitHelperException if failed to get messages count from queue.
-     *                               <p> Not cause error if queue exists with same params
      */
     int getQueueMessageCount(String queue);
 

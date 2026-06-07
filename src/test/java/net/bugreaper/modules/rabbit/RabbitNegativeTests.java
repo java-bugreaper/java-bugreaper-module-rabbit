@@ -88,7 +88,8 @@ class RabbitNegativeTests {
 
         final String queue = "bind_queue_1";
         final String exchange = "bind_ex_1";
-
+        rabbit.deleteExchange(exchange);
+        rabbit.declareExchange("bind_ex_1", "direct");
         rabbit.declareExchange("bind_ex_1", "direct");
         rabbit.deleteExchange(exchange);
         rabbit.declareQueue(queue);
@@ -107,6 +108,9 @@ class RabbitNegativeTests {
         final String queue = "deleted_queue";
 
         rabbit.declareQueue(queue);
+        rabbit.declareQueue(queue);
+
+        rabbit.deleteQueue(queue);
         rabbit.deleteQueue(queue);
 
         Throwable exception = assertThrows(RabbitHelperException.class, () ->

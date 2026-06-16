@@ -22,7 +22,7 @@ public interface RabbitAsserts {
     void seeQueueIsEmpty(String queue);
 
     /**
-     * Assert that queue is not empty with await
+     * Assert that queue is not empty
      * <p><b>with await</b>
      *
      * @param queue queue name
@@ -32,7 +32,7 @@ public interface RabbitAsserts {
     void seeQueueIsNotEmpty(String queue);
 
     /**
-     * Assert that count of messages in queue is equal to expected with await
+     * Assert that count of messages in queue is equal to expected
      * <p><b>with await</b>
      *
      * @param queue         queue name

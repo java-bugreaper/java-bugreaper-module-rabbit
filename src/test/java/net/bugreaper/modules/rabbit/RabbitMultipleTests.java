@@ -1,13 +1,19 @@
 package net.bugreaper.modules.rabbit;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import net.bugreaper.core.utils.AllureAssert;
+import net.bugreaper.core.utils.AllureResultLoader;
+import org.junit.jupiter.api.MethodOrderer;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestMethodOrder;
 import testcontainers.RabbitMqSetup;
-
 import java.nio.file.Path;
 
 import static org.hamcrest.Matchers.*;
 
 @SuppressWarnings("squid:S2699")
+@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class RabbitMultipleTests {
 
     private final RabbitMqSetup setup = RabbitMqSetup.getInstance();
@@ -27,7 +33,7 @@ class RabbitMultipleTests {
         rabbit.grabMessagesFromQueue(queue)
                 .seeListAnyEquals("test_message2")
                 .seeListAnyContains("test_")
-                .seeListAnyMatcher(is("test_message2"))
+                .seeListAnyMatcher(is("test_message1"))
                 .seeListAnyMatcher(matchesRegex("...._message."))
                 .seeListAnyMatcher(startsWithIgnoringCase("TEST"))
                 .seeListAnyMatcher(stringContainsInOrder("test", "message"))
@@ -177,10 +183,13 @@ class RabbitMultipleTests {
                 .seeListHasExactlyCount(2);
 
         rabbitOne.readMessagesFromQueue(queue)
-                .seeListHasExactlyCount(2);
+                .seeListHasExactlyCount(2)
+                .seeListAnyEquals("dummy1")
+                .seeListAnyEquals("dummy2");
     }
 
     @Test
+    @Order(1)
     void testGrabFromQueueOnlyLatAndCleanQueue() {
         Rabbit rabbitOne = rabbit.setMaxConsumeMessages(1);
 
@@ -196,6 +205,19 @@ class RabbitMultipleTests {
         rabbitOne.seeQueueIsEmpty(queue);
     }
 
+    @Test
+    @Order(2)
+    void allureForListCheck() {
+        JsonNode result = AllureResultLoader.loadByTestName("testGrabFromQueueOnlyLatAndCleanQueue");
+
+        AllureAssert.assertThat(result)
+                .hasStep("(Rabbit) Declare Queue: <test_read2>")
+
+                .hasStep("(Rabbit) Push message to Queue: <test_read2>")
+                .hasAttachment("message", "dummy1")
+
+                .hasStep("(Rabbit)[ASSERT] Queue: <test_read2> is empty");
+    }
 
     @Test
     void testJsonSchemaFromFile() {

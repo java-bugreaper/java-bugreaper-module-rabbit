@@ -4,11 +4,13 @@ import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.StringContains;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqSetup;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
+@Isolated
 class RabbitConsumerTimeoutTests {
 
     private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit().setConsumerTimeoutMs(2).setMaxConsumeMessages(100);

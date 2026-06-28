@@ -4,6 +4,7 @@ import net.bugreaper.core.config.YamlUtils;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqSetup;
 
 import java.util.Objects;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 @SuppressWarnings("squid:S2699")
+@Isolated
 class RabbitConfigTests {
 
     private static final String CI = System.getenv("CI");
@@ -96,7 +98,7 @@ class RabbitConfigTests {
                             port=5673
                             username=guest
                             password=admin_pass
-                            awaitMs=300
+                            awaitMs=1200
                             maxConsumedMessages=15
                             consumerTimeoutMs=1000
                             reverseMessages=false

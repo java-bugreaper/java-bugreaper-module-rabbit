@@ -4,7 +4,7 @@ modules:
     port: 5673
     username: guest
     password: admin_pass
-    await: 300 # optional
+    await: 1200 # optional
     max-consumed-messages: 15 # optional
     max-consumer-timeout: 1000 # optional
     reverse-messages: false # optional

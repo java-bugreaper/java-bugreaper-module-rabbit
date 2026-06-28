@@ -28,7 +28,7 @@ public class RabbitMqSetup {
         container.start();
     }
 
-    public static RabbitMqSetup getInstance() {
+    public static synchronized RabbitMqSetup getInstance() {
         if (instance == null) {
             instance = new RabbitMqSetup();
         }
@@ -36,7 +36,7 @@ public class RabbitMqSetup {
         return instance;
     }
 
-    public Rabbit getRabbit() {
+    public synchronized Rabbit getRabbit() {
         return new Rabbit(
                 container.getHost(),
                 container.getMappedPort(5672),

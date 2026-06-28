@@ -3,6 +3,7 @@ package net.bugreaper.modules.rabbit;
 import org.awaitility.core.ConditionTimeoutException;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqSetup;
 
 import static org.hamcrest.Matchers.is;
@@ -10,6 +11,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
 @SuppressWarnings("java:S5778")
+@Isolated
 class RabbitAssertsCatchTests {
 
     private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit().setMaxConsumeMessages(1).setAwaitMs(300);

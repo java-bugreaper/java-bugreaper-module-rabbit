@@ -7,12 +7,15 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqSetup;
 import java.nio.file.Path;
 
 import static org.hamcrest.Matchers.*;
 
+
 @SuppressWarnings("squid:S2699")
+@Isolated
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class RabbitMultipleTests {
 

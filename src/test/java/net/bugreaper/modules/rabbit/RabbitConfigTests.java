@@ -62,6 +62,7 @@ class RabbitConfigTests {
                             awaitMs=2000
                             maxConsumedMessages=10
                             consumerTimeoutMs=5000
+                            reverseMessages=true
                         """, expectedHost),
                 rabbit.getConfigSummary());
     }
@@ -98,6 +99,7 @@ class RabbitConfigTests {
                             awaitMs=300
                             maxConsumedMessages=15
                             consumerTimeoutMs=1000
+                            reverseMessages=false
                         """, expectedHost),
                 rabbitConfig.getConfigSummary());
     }
@@ -121,6 +123,7 @@ class RabbitConfigTests {
                             awaitMs=2000
                             maxConsumedMessages=10
                             consumerTimeoutMs=5000
+                            reverseMessages=true
                         """, expectedHost),
                 rabbitConfig.getConfigSummary());
     }

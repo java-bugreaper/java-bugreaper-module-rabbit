@@ -143,6 +143,7 @@ public interface RabbitInt {
      * @param queue queue name
      * @return int with messages count
      * @throws RabbitHelperException if failed to get messages count from queue.
+     *                               <p> Not cause error if queue exists with same params
      */
     int getQueueMessageCount(String queue);
 

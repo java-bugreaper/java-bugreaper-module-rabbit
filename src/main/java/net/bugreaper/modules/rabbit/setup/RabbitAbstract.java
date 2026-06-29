@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.text.MessageFormat;
 import java.util.*;
+import java.util.concurrent.TimeoutException;
 
 import static net.bugreaper.core.allurereporter.AllureReporter.attachFromList;
 import static net.bugreaper.core.allurereporter.AllureReporter.attachJson;
@@ -23,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.*;
 /**
  * Abstract class with interact and connection methods realization
  */
-@SuppressWarnings("squid:S5960")
+@SuppressWarnings({"squid:S5960", "java:S3077"})
 public abstract class RabbitAbstract {
 
     protected static final Logger logger = LoggerFactory.getLogger("bugreaper-module-rabbit");
@@ -32,11 +33,18 @@ public abstract class RabbitAbstract {
     protected int port;
     protected String username;
     protected String password;
+    private volatile Connection connection;
+    private final ConnectionFactory factory = new ConnectionFactory();
 
     /**
      * default max messages that will be consumed by grab
      */
     protected int maxConsumedMessages = 10;
+
+    /**
+     * default consumed and read messages will be reversed in list (newer messages will be checked first)
+     */
+    protected boolean reverseMessages = true;
 
     /**
      * default max ms for consumer
@@ -52,9 +60,52 @@ public abstract class RabbitAbstract {
         this.port = port;
         this.username = username;
         this.password = password;
+
+        shutdown();
     }
 
     protected RabbitAbstract() {
+        shutdown();
+    }
+
+
+    private void shutdown() {
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+            try {
+                if (connection != null && connection.isOpen()) {
+                    connection.close();
+                    logger.debug("Rabbit connection closed: {}", connection);
+                }
+            } catch (Exception e) {
+                logger.warn("Failed to close Rabbit connection: ", e);
+            }
+        }));
+    }
+
+    private Connection getConnection() {
+            if (connection == null || !connection.isOpen()) {
+                synchronized (this) {
+                    if (connection == null || !connection.isOpen()) {
+                        connection = connect();
+                    }
+                }
+            }
+
+            return connection;
+    }
+
+    private Connection connect() {
+
+        factory.setHost(host);
+        factory.setPort(port);
+        factory.setUsername(username);
+        factory.setPassword(password);
+        try {
+            return factory.newConnection();
+        } catch (Exception e) {
+            logger.error("RabbitMq connection error to: {}:{} {}/{}", host, port, username, password);
+            throw new RabbitHelperConnectException("RabbitMq connection error", e);
+        }
     }
 
     // CONSUMER
@@ -64,15 +115,11 @@ public abstract class RabbitAbstract {
         //wait for first message
         waitForFirstMessage(queue, providedAwaitMs);
 
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
-
-
         // add messages to list
         Deque<String> resultList = new ArrayDeque<>();
 
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             long startTime = System.currentTimeMillis();
             while (true) {
 
@@ -96,11 +143,8 @@ public abstract class RabbitAbstract {
 
 
             }
-        } catch (IOException e) {
+        } catch (IOException | TimeoutException e) {
             throw new RabbitHelperException(e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
 
         if (resultList.size() > maxConsumedMessages){
@@ -111,7 +155,7 @@ public abstract class RabbitAbstract {
 
 
         // cut oldest messages out of resultList and reverse list (newest first)
-        List<String> actualList = new ArrayList<>(maxConsumedMessages);
+        List<String> actualList = new ArrayList<>();
         Iterator<String> it = resultList.descendingIterator();
 
         int count = 0;
@@ -119,6 +163,9 @@ public abstract class RabbitAbstract {
             actualList.add(it.next());
             count++;
         }
+
+        // reverse back if false
+        if (!reverseMessages) { Collections.reverse(actualList); }
 
         logAndAttachList(queue, actualList, count, "consumed");
 
@@ -130,11 +177,8 @@ public abstract class RabbitAbstract {
 
         Deque<String> resultList = new ArrayDeque<>();
 
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-
-        try {
+        try (Channel channel = getConnection().createChannel()){
             while (true) {
 
                 GetResponse response = channel.basicGet(queue, false);
@@ -150,11 +194,8 @@ public abstract class RabbitAbstract {
                 resultList.add(message);
 
             }
-        } catch (IOException e) {
+        } catch (IOException | TimeoutException e) {
             throw new RabbitHelperException(e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
 
         // cut oldest messages out of resultList and reverse list (newest first)
@@ -164,6 +205,8 @@ public abstract class RabbitAbstract {
             actualList.add(it.next());
         }
 
+        // reverse back if false
+        if (!reverseMessages) { Collections.reverse(actualList); }
 
         logAndAttachList(queue, actualList, actualList.size(), "read");
 
@@ -195,18 +238,14 @@ public abstract class RabbitAbstract {
     }
 
     protected int getNumberOfMessagesInQueueMethod(String queue) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
+
         long count;
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             count = channel.messageCount(queue);
             logger.debug("In Queue <{}> - {} message/s", queue, count);
         } catch (Exception e) {
             throw new RabbitHelperException("Failed to interact with Queue: " + queue, e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
         return (int) count;
     }
@@ -214,36 +253,26 @@ public abstract class RabbitAbstract {
     // PRODUCER
 
     protected void pushToQueueMethod(String queue, String message) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             attachJson("message", message);
             channel.basicPublish("", queue, true, null, message.getBytes(StandardCharsets.UTF_8));
             logger.debug("Message pushed:\n{} \nto Queue: {}", message, queue);
         } catch (Exception e) {
             logger.error("Failed to push message to Queue: {}", queue);
             throw new RabbitHelperException(e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
     }
 
     protected void pushToExchangeMethod(String exchange, String routingKey, String message) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             attachJson("message", message);
             channel.basicPublish(exchange, routingKey, true, null, message.getBytes(StandardCharsets.UTF_8));
             logger.debug("Message pushed:\n{}\n to Exchange: <{}>, with routing-key <{}>", message, exchange, routingKey);
         } catch (Exception e) {
             logger.error("Failed to push message to Exchange: {} with routing-key: {}", exchange, routingKey);
             throw new RabbitHelperException(e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
 
     }
@@ -251,97 +280,67 @@ public abstract class RabbitAbstract {
     // BASE
 
     protected void declareQueueMethod(String queue, boolean durable, boolean exclusive, boolean autoDelete, Map<String, Object> arguments) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try(Channel channel = getConnection().createChannel()) {
             channel.queueDeclare(queue, durable, exclusive, autoDelete, arguments);
             logger.debug("Queue <{}> declared", queue);
         } catch (Exception e) {
             logger.error("Failed to declare Queue: {}", queue);
             throw new RabbitHelperException("Failed to declare Queue", e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
     }
 
     protected void declareExchangeMethod(String exchange, String exchangeType) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             channel.exchangeDeclare(exchange, exchangeType);
             logger.debug("Exchange <{}> declared", exchange);
         } catch (Exception e) {
             logger.error("declare Exchange FAILED (Valid exchange types: direct, fanout, topic, headers)");
             throw new RabbitHelperException("Failed to declare Exchange: " + exchange, e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
     }
 
     protected void bindQueueMethod(String queue, String exchange, String routingKey) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             channel.queueBind(queue, exchange, routingKey);
             logger.debug("Queue <{}> bound to exchange <{}>, with routing-key <{}> successfully", queue, exchange, routingKey);
         } catch (Exception e) {
             throw new RabbitHelperException("Failed to bind Queue: " + queue, e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
     }
 
     protected void deleteExchangeMethod(String exchange) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             channel.exchangeDelete(exchange);
             logger.debug("Exchange <{}> deleted", exchange);
         } catch (Exception e) {
             logger.error("Failed to delete Exchange: {}", exchange);
             throw new RabbitHelperException(e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
     }
 
     protected void purgeQueueMethod(String queue) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             channel.queuePurge(queue);
             logger.debug("Queue <{}> purged successfully", queue);
         } catch (Exception e) {
             logger.error("Failed to purge Queue: {}", queue);
             throw new RabbitHelperException("Failed to purge Queue: " + queue, e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
     }
 
     protected void deleteQueueMethod(String queue) {
-        Connection connection = connect();
-        Channel channel = getChannel(connection);
 
-        try {
+        try (Channel channel = getConnection().createChannel()){
             channel.queueDelete(queue);
             logger.debug("Queue <{}> deleted", queue);
         } catch (Exception e) {
             logger.error("Failed to delete Queue: {}", queue);
             throw new RabbitHelperException(e);
-        } finally {
-            closeChannel(channel);
-            closeConnect(connection);
         }
     }
 
@@ -387,56 +386,6 @@ public abstract class RabbitAbstract {
                     MessageFormat.format(
                             "Count messages from queue <{0}> expected to be EXACTLY <{1}> but got <{2}> within {3}",
                             queue, expectedCount, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
-        }
-    }
-
-
-    //connections
-
-    private Connection connect() {
-        ConnectionFactory factory = new ConnectionFactory();
-        factory.setHost(host);
-        factory.setPort(port);
-        factory.setUsername(username);
-        factory.setPassword(password);
-        try {
-            return factory.newConnection();
-        } catch (Exception e) {
-            logger.error("RabbitMq connection error to: {}:{} {}/{}", host, port, username, password);
-            throw new RabbitHelperConnectException("RabbitMq connection error", e);
-        }
-    }
-
-    private Channel getChannel(Connection connection) {
-        try {
-            return connection.createChannel();
-        } catch (Exception e) {
-            logger.error("Failed to create channel with connection: {}", connection);
-            throw new RabbitHelperConnectException(e);
-        }
-    }
-
-    private void closeChannel(Channel channel) {
-        try {
-            if (channel.isOpen()) {
-                channel.close();
-                logger.debug("Channel closed: {}", channel);
-            }
-        } catch (Exception e) {
-            logger.error("Failed to close channel: {}", channel);
-            throw new RabbitHelperConnectException(e);
-        }
-    }
-
-    private void closeConnect(Connection connection) {
-        try {
-            if (connection.isOpen()) {
-                connection.close();
-                logger.debug("Connection closed: {}", connection);
-            }
-        } catch (Exception e) {
-            logger.error("Failed to close connect: {}", connection);
-            throw new RabbitHelperConnectException(e);
         }
     }
 

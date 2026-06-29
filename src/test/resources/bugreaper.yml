@@ -7,3 +7,4 @@ modules:
     await: 300 # optional
     max-consumed-messages: 15 # optional
     max-consumer-timeout: 1000 # optional
+    reverse-messages: false # optional

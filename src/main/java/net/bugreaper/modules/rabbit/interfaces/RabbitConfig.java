@@ -30,6 +30,8 @@ public interface RabbitConfig {
 
     /**
      * Overrides the maxConsumedMessages default
+     * <p>Maximum number of messages consumed to list.
+     * The consumer retrieves only the most recent messages up to the configured limit, discarding older messages beyond the threshold.</p>
      *
      * @param maxMessages max count of messages from end that will be consumed before break
      * @return this instance for method chaining
@@ -39,12 +41,22 @@ public interface RabbitConfig {
 
     /**
      * Overrides the consumerTimeoutMs default
+     * <p>Brake consumer on time has run out</p>
      *
      * @param consumerTimeoutMs ms timeout for consumer
      * @return this instance for method chaining
      * @throws IllegalArgumentException on invalid setup
      */
     Rabbit setConsumerTimeoutMs(int consumerTimeoutMs);
+
+    /**
+     * Overrides the reverseMessages default
+     * <p>Reverse consumed or read messages in list</p>
+     *
+     * @param reverseMessages true=reverse false=not reverse
+     * @return this instance for method chaining
+     */
+    Rabbit setReverseMessages(boolean reverseMessages);
 
     /**
      * Returns and logs (at INFO level) a human-readable summary of all resolved

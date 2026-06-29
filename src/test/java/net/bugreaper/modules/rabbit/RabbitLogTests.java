@@ -138,4 +138,72 @@ class RabbitLogTests {
                         ]"""));
     }
 
+
+    @Test
+    void testCountReadMessagesLogNoReverse() {
+
+        // setConsumerTimeoutMs ignored in readMessagesFromQueue
+        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(1).setReverseMessages(false);
+
+        String queue = "some_log_queue2";
+
+
+        rabbitOne.declareQueue(queue);
+        rabbitOne.purgeQueue(queue);
+        rabbitOne.pushToQueue(queue, "test_message");
+        rabbitOne.pushToQueue(queue, "test_message2");
+
+        rabbitOne.readMessagesFromQueue(queue)
+                .seeListHasExactlyCount(2);
+
+        assertEquals(
+                String.format("""
+                [[INFO] Messages read from queue <%s>: %d]""", queue, 2),
+                logWatcher.getLoggedEvents(Level.INFO).toString());
+
+        MatcherAssert.assertThat(
+                logWatcher.getLoggedEvents(Level.DEBUG).toString(),
+                StringContains.containsString("""
+                        List of messages: [
+                        test_message
+                        
+                        -----------
+                        
+                        test_message2
+                        ]"""));
+    }
+
+    @Test
+    void testWarningLogOnMessageLimitNoReverse() {
+
+        Rabbit rabbitOne = rabbit.setMaxConsumeMessages(2).setReverseMessages(false);
+
+        final String queue = "test_max_message_log";
+        rabbitOne.declareQueue(queue);
+        rabbitOne.pushToQueue(queue, "dummy1");
+        rabbitOne.pushToQueue(queue, "dummy2");
+        rabbitOne.pushToQueue(queue, "dummy3");
+
+        rabbitOne.grabMessagesFromQueue(queue)
+                .seeListHasExactlyCount(2)
+                .seeListAnyEquals("dummy2")
+                .seeListAnyEquals("dummy3");
+
+
+        assertEquals(
+                String.format("""
+                [[INFO] Messages consumed from queue <%s>: %d]""", queue, 2),
+                logWatcher.getLoggedEvents(Level.INFO).toString());
+
+        MatcherAssert.assertThat(
+                logWatcher.getLoggedEvents(Level.DEBUG).toString(),
+                StringContains.containsString("""
+                        List of messages: [
+                        dummy2
+                        
+                        -----------
+                        
+                        dummy3
+                        ]"""));
+    }
 }

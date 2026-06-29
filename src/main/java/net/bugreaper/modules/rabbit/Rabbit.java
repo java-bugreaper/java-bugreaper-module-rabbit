@@ -14,36 +14,7 @@ import java.util.Map;
 /**
  * This class consists methods that operate with RabbitMq
  *
- * <p>For one instance run recommended: {@code Rabbit rabbit = Rabbit.getInstance()}</p>
- *
- * <p><b>Interaction:</b>
- * <p> Exchanges:
- * {@link Rabbit#declareExchange(String, String)},
- * {@link Rabbit#deleteExchange(String)},
- * {@link Rabbit#pushToExchange(String, String, String)},
- *
- * <p> Queues:
- * {@link Rabbit#declareQueue(String)},
- * {@link Rabbit#bindQueue(String, String, String)},
- * {@link Rabbit#purgeQueue(String)},
- * {@link Rabbit#deleteQueue(String)},
- * {@link Rabbit#pushToQueue(String, String)},
- *
- * <p><b>Get data:</b>
- * {@link Rabbit#getQueueMessageCount(String)},
- * {@link Rabbit#grabMessagesFromQueue(String)},
- * {@link Rabbit#readMessagesFromQueue(String)},
- *
- * <p><b>Asserts:</b>
- * <p>Left messages in queue:
- * {@link Rabbit#seeQueueIsEmpty(String)},
- * {@link Rabbit#seeQueueIsNotEmpty(String)},
- * {@link Rabbit#seeQueueMessageCountIsExactly(String, int)},
- * <p>Consume messages from queue:
- * {@link Rabbit#seeMessagesContainJson(String, String)},
- * {@link Rabbit#seeMessagesHaveEqualJson(String, String)},
- * {@link Rabbit#seeMessagesContainText(String, String)},
- * {@link Rabbit#seeMessagesHaveEqualText(String, String)}
+ * <p>For one instance run recommended: {@code Rabbit rabbit = Rabbit.getInstance();}</p>
  *
  * <p> for testing recommended clean queues before test
  * <p> grab messages limited, by default {@link RabbitAbstract#maxConsumedMessages} (grab last messages) (can be changed by {@link Rabbit#setMaxConsumeMessages(int)})
@@ -104,20 +75,18 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
      * <p><b>Default file:</b> {@code bugreaper.yml}</p>
      * <p><b>Custom file:</b> using {@code -DbugreaperEnv=test} loads {@code bugreaper-test.yml}</p>
      *
-     * <p><b>Required configuration keys:</b></p>
-     * <ul>
-     *     <li>{@code modules.rabbit.host}</li>
-     *     <li>{@code modules.rabbit.port}</li>
-     *     <li>{@code modules.rabbit.username}</li>
-     *     <li>{@code modules.rabbit.password}</li>
-     * </ul>
-     *
-     * <p><b>Optional configuration keys:</b></p>
-     * <ul>
-     *     <li>{@code modules.rabbit.await}</li>
-     *     <li>{@code modules.rabbit.max-consumed-messages}</li>
-     *     <li>{@code modules.rabbit.max-consumer-timeout}</li>
-     * </ul>
+     * <pre>
+     * modules:
+     *   rabbit:
+     *     host: localhost
+     *     port: 5673
+     *     username: guest
+     *     password: admin_pass
+     *     await: 300 # optional
+     *     max-consumed-messages: 15 # optional
+     *     max-consumer-timeout: 1000 # optional
+     *     reverse-messages: true # optional
+     * </pre>
      *
      * <p>Missing required keys will result in configuration errors.
      * Missing optional keys will fall back to predefined defaults.</p>
@@ -146,6 +115,10 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
         Object consumerTimeoutMsVal = YamlUtils.getValueByPath("modules.rabbit.max-consumer-timeout", true);
         if (consumerTimeoutMsVal instanceof Number number) {
             setConsumerTimeoutMs(number.intValue());
+        }
+        Object reverseVal = YamlUtils.getValueByPath("modules.rabbit.reverse-messages", true);
+        if (reverseVal instanceof Boolean reverse) {
+            setReverseMessages(reverse);
         }
     }
 
@@ -187,6 +160,12 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
         return this;
     }
 
+    @Override
+    public Rabbit setReverseMessages(boolean reverseMessages) {
+        this.reverseMessages = reverseMessages;
+        return this;
+    }
+
     //getters
 
     @Override
@@ -199,9 +178,10 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
                             password=%s
                             awaitMs=%d
                             maxConsumedMessages=%d
-                            consumerTimeoutMs=%d%n""",
+                            consumerTimeoutMs=%d
+                            reverseMessages=%b%n""",
                 this.getClass().getSimpleName(), host, port, username, password,
-                awaitMs, maxConsumedMessages, consumerTimeoutMs);
+                awaitMs, maxConsumedMessages, consumerTimeoutMs, reverseMessages);
 
         logger.info(info);
         return info;

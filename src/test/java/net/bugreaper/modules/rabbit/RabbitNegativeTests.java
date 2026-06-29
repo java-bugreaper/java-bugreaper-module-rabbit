@@ -1,9 +1,9 @@
 package net.bugreaper.modules.rabbit;
 
-import net.bugreaper.modules.rabbit.exceptions.RabbitHelperConnectException;
 import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
 import org.awaitility.core.ConditionTimeoutException;
 import org.hamcrest.MatcherAssert;
+import org.hamcrest.core.StringContains;
 import org.junit.jupiter.api.Test;
 import testcontainers.RabbitMqSetup;
 
@@ -47,12 +47,14 @@ class RabbitNegativeTests {
     void connectionErrorTest() {
         final Rabbit rabbitBroken = new Rabbit("someHost", 999, "us", "pa");
 
-        Throwable exception = assertThrows(RabbitHelperConnectException.class, () ->
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbitBroken.declareQueue("test"));
 
+        assertEquals("Failed to declare Queue",
+                exception.getMessage());
+
         assertEquals("RabbitMq connection error",
-                exception.getMessage(),
-                "RabbitMq connection error exception");
+                exception.getCause().getMessage());
     }
 
     @Test
@@ -132,6 +134,20 @@ class RabbitNegativeTests {
         assertEquals("Failed to declare Exchange: wrong_exception",
                 exception.getMessage(),
                 "Exception on declare Exchange error");
+    }
+
+    @Test
+    void pushToNotExistingExchangeTests() {
+
+        final String exchange = "Exchange_222";
+        final String key1 = "r_key_1";
+
+        Throwable exception = assertThrows(RabbitHelperException.class, () ->
+                rabbit.pushToExchange(exchange, key1,"test_message"));
+
+        MatcherAssert.assertThat(
+                exception.getMessage(),
+                StringContains.containsString("no exchange 'Exchange_222'"));
     }
 
 }

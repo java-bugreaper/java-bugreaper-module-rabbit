@@ -5,6 +5,7 @@ import org.awaitility.core.ConditionTimeoutException;
 import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.StringContains;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqSetup;
 
 import static org.hamcrest.Matchers.is;
@@ -13,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.testcontainers.utility.Base58.randomString;
 
 
+@Isolated
 class RabbitNegativeTests {
 
     private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();

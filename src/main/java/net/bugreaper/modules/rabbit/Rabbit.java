@@ -58,6 +58,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
      * This implementation is thread-safe using method-level synchronization.
      *
      * @return the singleton instance of {@link Rabbit}
+     * @see #Rabbit() config setup
      */
     public static synchronized Rabbit getInstance() {
         if (instance == null) {

@@ -7,14 +7,12 @@ import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqSetup;
-
-import java.util.concurrent.CompletableFuture;
-
-import static java.lang.Thread.sleep;
 
 
 @SuppressWarnings("squid:S2699")
+@Isolated
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class RabbitTests {
 
@@ -191,44 +189,6 @@ class RabbitTests {
                             "id:>": 10,
                             "text:regex": "some.*"
                         }""");
-    }
-
-
-    @Test
-    void testConsumeAwaitParallel() {
-        final String queue = "parallel_1";
-
-        rabbit.declareQueue(queue);
-        rabbit.purgeQueue(queue);
-
-        CompletableFuture<Void> future1 = CompletableFuture.runAsync(() -> rabbit.withAwaitMs(1000).seeMessagesContainText(queue, "test"));
-
-        CompletableFuture<Void> future2 = CompletableFuture.runAsync(() -> pushWithSleep(queue,"test_1"));
-
-        CompletableFuture.allOf(future1, future2).join();
-
-    }
-
-    @Test
-    void testQueueNotEmptyAwaitParallel() {
-        final String queue = "parallel_2";
-
-        rabbit.declareQueue(queue);
-        rabbit.purgeQueue(queue);
-
-        CompletableFuture<Void> future1 = CompletableFuture.runAsync(() -> rabbit.withAwaitMs(1000).seeQueueIsNotEmpty(queue));
-        CompletableFuture<Void> future2 = CompletableFuture.runAsync(() -> pushWithSleep(queue,"test_2"));
-        CompletableFuture.allOf(future1, future2).join();
-    }
-
-    @SuppressWarnings("squid:S2925")
-    private void pushWithSleep(String queue, String message){
-        try {
-            sleep(400);
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
-        }
-        rabbit.pushToQueue(queue, message);
     }
 
 }

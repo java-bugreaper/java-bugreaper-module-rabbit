@@ -33,12 +33,6 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
     private final ThreadLocal<Integer> specificAwaitMs = ThreadLocal.withInitial(() -> 0);
 
     /**
-     * default ms await in tests
-     */
-    protected int awaitMs = 2000;
-
-
-    /**
      * @param host     RabbitMQ ip\host
      * @param port     RabbitMQ port
      * @param username RabbitMQ username

@@ -33,8 +33,13 @@ public abstract class RabbitAbstract {
     protected int port;
     protected String username;
     protected String password;
-    private volatile Connection connection;
+    private Connection connection;
     private final ConnectionFactory factory = new ConnectionFactory();
+
+    /**
+     * default ms await in tests
+     */
+    protected volatile int awaitMs = 2000;
 
     /**
      * default max messages that will be consumed by grab
@@ -357,7 +362,7 @@ public abstract class RabbitAbstract {
                             getNumberOfMessagesInQueueMethod(queue),
                             MessageFormat.format("Queue <{0}> expected to be empty but contains messages", queue)));
         } catch (ConditionTimeoutException e) {
-            fail(
+            throw new AssertionError(
                     MessageFormat.format(
                             "Queue <{0}> expected to be empty but has <{1}> messages within {2}",
                             queue, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
@@ -371,7 +376,7 @@ public abstract class RabbitAbstract {
                             0,
                             getNumberOfMessagesInQueueMethod(queue)));
         } catch (ConditionTimeoutException e) {
-            fail(
+            throw new AssertionError(
                     MessageFormat.format(
                             "Queue <{0}> expected to be not empty but has no messages within {1}",
                             queue, formatMilliseconds(providedAwaitMs)));
@@ -385,7 +390,7 @@ public abstract class RabbitAbstract {
                             expectedCount,
                             getNumberOfMessagesInQueueMethod(queue)));
         } catch (ConditionTimeoutException e) {
-            fail(
+            throw new AssertionError(
                     MessageFormat.format(
                             "Count messages from queue <{0}> expected to be EXACTLY <{1}> but got <{2}> within {3}",
                             queue, expectedCount, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));

@@ -8,13 +8,13 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 @Isolated
-class RabbitLogTests {
+class RabbitLogTests extends RabbitMqContainerSetup {
 
     private LogWatcher logWatcher;
     @BeforeEach
@@ -28,7 +28,7 @@ class RabbitLogTests {
     }
 
 
-    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
+    private final Rabbit rabbit = getRabbit();
 
 
     @Test

@@ -5,7 +5,7 @@ import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 
 import java.util.Objects;
 
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SuppressWarnings("squid:S2699")
 @Isolated
-class RabbitConfigTests {
+class RabbitConfigTests extends RabbitMqContainerSetup {
 
     private static final String CI = System.getenv("CI");
     private static final String PROPERTY = "bugreaperEnv";
@@ -31,7 +31,7 @@ class RabbitConfigTests {
         }
     }
 
-    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
+    private final Rabbit rabbit = getRabbit();
 
     @Test
     void testOldConstructorAndDefaultValues() {

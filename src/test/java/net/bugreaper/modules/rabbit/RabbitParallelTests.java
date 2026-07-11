@@ -3,7 +3,7 @@ package net.bugreaper.modules.rabbit;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Execution;
 import org.junit.jupiter.api.parallel.ExecutionMode;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -12,10 +12,9 @@ import static java.lang.Thread.sleep;
 
 @SuppressWarnings("squid:S2699")
 @Execution(ExecutionMode.CONCURRENT)
-class RabbitParallelTests {
+class RabbitParallelTests extends RabbitMqContainerSetup {
 
-    private final RabbitMqSetup setup = RabbitMqSetup.getInstance();
-    private final Rabbit rabbit = setup.getRabbit().setAwaitMs(200);
+    private final Rabbit rabbit = getRabbit().setAwaitMs(200);
 
     private final Rabbit rabbitConfig = Rabbit.getInstance();
 
@@ -27,7 +26,7 @@ class RabbitParallelTests {
         rabbitConfig.declareQueue(queue);
         rabbitConfig.purgeQueue(queue);
 
-        CompletableFuture<Void> future1 = CompletableFuture.runAsync(() -> rabbitConfig.seeMessagesContainText(queue, "test"));
+        CompletableFuture<Void> future1 = CompletableFuture.runAsync(() -> rabbitConfig.seeQueueIsNotEmpty(queue));
 
         CompletableFuture<Void> future2 = CompletableFuture.runAsync(() -> pushWithSleep(rabbitConfig, queue, "test_1"));
         CompletableFuture<Void> future3 = CompletableFuture.runAsync(() -> rabbitConfig.seeQueueMessageCountIsExactly(queue, 1));
@@ -45,9 +44,8 @@ class RabbitParallelTests {
         CompletableFuture<Void> future1 = CompletableFuture.runAsync(() -> rabbitConfig.seeMessagesContainText(queue, "test"));
 
         CompletableFuture<Void> future2 = CompletableFuture.runAsync(() -> pushWithSleep(rabbitConfig, queue, "test_1"));
-        CompletableFuture<Void> future3 = CompletableFuture.runAsync(() -> rabbitConfig.seeQueueIsNotEmpty(queue));
 
-        CompletableFuture.allOf(future1, future2, future3).join();
+        CompletableFuture.allOf(future1, future2).join();
     }
 
     @Test

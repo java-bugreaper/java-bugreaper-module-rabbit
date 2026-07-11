@@ -4,7 +4,7 @@ import org.awaitility.core.ConditionTimeoutException;
 import org.hamcrest.MatcherAssert;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 @SuppressWarnings("java:S5778")
 @Isolated
-class RabbitAssertsCatchTests {
+class RabbitAssertsCatchTests extends RabbitMqContainerSetup {
 
-    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit().setMaxConsumeMessages(1).setAwaitMs(300);
+    private final Rabbit rabbit = getRabbit().setMaxConsumeMessages(1).setAwaitMs(300);
 
 
     @Test
@@ -24,11 +24,11 @@ class RabbitAssertsCatchTests {
         rabbit.declareQueue(queue);
 
         Throwable exception = assertThrows(AssertionError.class, () ->
-                rabbit.withAwaitMs(500).seeQueueIsNotEmpty(queue));
+                rabbit.withAwaitMs(200).seeQueueIsNotEmpty(queue));
 
         MatcherAssert.assertThat(
                 exception.getMessage(),
-                is("Queue <count_assert_1> expected to be not empty but has no messages within 500 milliseconds"));
+                is("Queue <count_assert_1> expected to be not empty but has no messages within 200 milliseconds"));
 
         Throwable exception2 = assertThrows(AssertionError.class, () ->
                 rabbit.seeQueueIsNotEmpty(queue));
@@ -91,12 +91,20 @@ class RabbitAssertsCatchTests {
         rabbit.declareQueue(queue);
         rabbit.purgeQueue(queue);
 
-        Throwable exception = assertThrows(ConditionTimeoutException.class, () ->
+        Throwable exception1 = assertThrows(ConditionTimeoutException.class, () ->
+                rabbit.withAwaitMs(210).grabMessagesFromQueue(queue));
+
+        MatcherAssert.assertThat(
+                "Exception on seeQueueIsEmpty",
+                exception1.getMessage(),
+                is("Queue <empty-queue> expected to be not empty but has no messages within 210 milliseconds"));
+
+        Throwable exception2 = assertThrows(ConditionTimeoutException.class, () ->
                 rabbit.grabMessagesFromQueue(queue));
 
         MatcherAssert.assertThat(
                 "Exception on seeQueueIsEmpty",
-                exception.getMessage(),
+                exception2.getMessage(),
                 is("Queue <empty-queue> expected to be not empty but has no messages within 300 milliseconds"));
     }
 

@@ -5,15 +5,15 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.StringContains;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
 @Isolated
-class RabbitConsumerTimeoutTests {
+class RabbitConsumerTimeoutTests extends RabbitMqContainerSetup {
 
-    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit().setConsumerTimeoutMs(2).setMaxConsumeMessages(100);
+    private final Rabbit rabbit = getRabbit().setConsumerTimeoutMs(2).setMaxConsumeMessages(100);
 
 
     @Test

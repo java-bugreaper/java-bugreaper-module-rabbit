@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 import java.nio.file.Path;
 
 import static org.hamcrest.Matchers.*;
@@ -17,10 +17,9 @@ import static org.hamcrest.Matchers.*;
 @SuppressWarnings("squid:S2699")
 @Isolated
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class RabbitMultipleTests {
+class RabbitMultipleTests extends RabbitMqContainerSetup {
 
-    private final RabbitMqSetup setup = RabbitMqSetup.getInstance();
-    private final Rabbit rabbit = setup.getRabbit().setAwaitMs(3000);
+    private final Rabbit rabbit = getRabbit().setAwaitMs(3000);
 
     @Test
     void testStringMatchers() {

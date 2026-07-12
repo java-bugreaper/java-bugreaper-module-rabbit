@@ -8,16 +8,14 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
-
+import testcontainers.RabbitMqContainerSetup;
 
 @SuppressWarnings("squid:S2699")
 @Isolated
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class RabbitTests {
+class RabbitTests extends RabbitMqContainerSetup {
 
-    private final RabbitMqSetup setup = RabbitMqSetup.getInstance();
-    private final Rabbit rabbit = setup.getRabbit();
+    private final Rabbit rabbit = getRabbit();
 
 
     @Test
@@ -183,7 +181,7 @@ class RabbitTests {
                         dummy_message
                         ]""")
 
-                .hasStep("(Assert) List have JSON CONTAINS (EXTENDED) part:")
+                .hasStep("↑(Assert) List have JSON CONTAINS (EXTENDED) part:")
                 .hasAttachment("expected json with options", """
                         {
                             "id:>": 10,

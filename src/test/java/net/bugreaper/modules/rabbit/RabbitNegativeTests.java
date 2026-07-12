@@ -6,7 +6,7 @@ import org.hamcrest.MatcherAssert;
 import org.hamcrest.core.StringContains;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,9 +15,9 @@ import static org.testcontainers.utility.Base58.randomString;
 
 
 @Isolated
-class RabbitNegativeTests {
+class RabbitNegativeTests extends RabbitMqContainerSetup {
 
-    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
+    private final Rabbit rabbit = getRabbit();
 
     @Test
     void tryDeclareLongQueue() {

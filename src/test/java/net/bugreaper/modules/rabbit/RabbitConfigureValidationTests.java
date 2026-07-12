@@ -2,17 +2,17 @@ package net.bugreaper.modules.rabbit;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.parallel.Isolated;
-import testcontainers.RabbitMqSetup;
+import testcontainers.RabbitMqContainerSetup;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 
 @Isolated
-class RabbitConfigureValidationTests {
+class RabbitConfigureValidationTests extends RabbitMqContainerSetup {
 
 
-    private final Rabbit rabbit = RabbitMqSetup.getInstance().getRabbit();
+    private final Rabbit rabbit = getRabbit();
 
 
     @Test

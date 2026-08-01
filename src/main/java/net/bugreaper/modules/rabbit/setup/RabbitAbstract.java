@@ -130,7 +130,9 @@ public abstract class RabbitAbstract {
                 GetResponse response = channel.basicGet(queue, true);
                 //timeout for consumer
                 if (System.currentTimeMillis() - startTime > consumerTimeoutMs) {
-                    throw new RabbitHelperException(MessageFormat.format("Consuming stopped, time limit reached: {0} (use setConsumerTimeoutMs if need)", formatMilliseconds(consumerTimeoutMs)));
+                    throw new RabbitHelperException(
+                            MessageFormat.format("Consuming interrupted after reaching the time limit: {0}. Increase the timeout using setConsumerTimeoutMs() or the 'max-consumer-timeout' configuration if needed.",
+                                    formatMilliseconds(consumerTimeoutMs)));
                 }
 
                 if (response == null) {
@@ -153,8 +155,9 @@ public abstract class RabbitAbstract {
 
         if (resultList.size() > maxConsumedMessages) {
             logger.warn("""
-                    Count of messages in queue <{}> is <{}>: more than maxMessages({}) in config
-                    only last messages will be consumed to list (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')""", queue, resultList.size(), maxConsumedMessages);
+                            Queue '{}' contains <{}> messages, which exceeds the configured maxMessages({}).
+                            Only the latest messages will be consumed. Change the limit using .setMaxConsumeMessages(int) or the 'max-consumed-messages' configuration.""",
+                    queue, resultList.size(), maxConsumedMessages);
         }
 
 
@@ -226,7 +229,7 @@ public abstract class RabbitAbstract {
             logger.debug("List of messages: {}", listToString(actualList));
         }
 
-        logger.info("Messages {} from queue <{}>: {}", action, queue, count);
+        logger.info("Messages {} from queue '{}': {}", action, queue, count);
         attachFromList(String.format("Messages(%d) list:", count), actualList);
     }
 
@@ -240,8 +243,8 @@ public abstract class RabbitAbstract {
 
         } catch (ConditionTimeoutException e) {
             throw new ConditionTimeoutException(
-                    MessageFormat.format("Queue <{0}> expected to be not empty but has no messages within {1}",
-                            queue, formatMilliseconds(providedAwaitMs)));
+                    "No messages were received from queue '%s' within %s"
+                            .formatted(queue, formatMilliseconds(providedAwaitMs)));
         }
     }
 
@@ -277,9 +280,9 @@ public abstract class RabbitAbstract {
         try (Channel channel = getConnection().createChannel()) {
             attachJson("message", message);
             channel.basicPublish(exchange, routingKey, true, null, message.getBytes(StandardCharsets.UTF_8));
-            logger.debug("Message pushed:\n{}\n to Exchange: <{}>, with routing-key <{}>", message, exchange, routingKey);
+            logger.debug("Message pushed:\n{}\n to exchange: '{}' with routing-key '{}'", message, exchange, routingKey);
         } catch (Exception e) {
-            logger.error("Failed to push message to Exchange: {} with routing-key: {}", exchange, routingKey);
+            logger.error("Failed to push message to exchange '{}' with routing-key '{}'", exchange, routingKey);
             throw new RabbitHelperException(e);
         }
 
@@ -291,9 +294,9 @@ public abstract class RabbitAbstract {
 
         try (Channel channel = getConnection().createChannel()) {
             channel.queueDeclare(queue, durable, exclusive, autoDelete, arguments);
-            logger.debug("Queue <{}> declared", queue);
+            logger.debug("Queue '{}' declared", queue);
         } catch (Exception e) {
-            logger.error("Failed to declare Queue: {}", queue);
+            logger.error("Failed to declare queue: {}", queue);
             throw new RabbitHelperException("Failed to declare Queue", e);
         }
     }
@@ -302,9 +305,9 @@ public abstract class RabbitAbstract {
 
         try (Channel channel = getConnection().createChannel()) {
             channel.exchangeDeclare(exchange, exchangeType);
-            logger.debug("Exchange <{}> declared", exchange);
+            logger.debug("Exchange declared '{}'", exchange);
         } catch (Exception e) {
-            logger.error("declare Exchange FAILED (Valid exchange types: direct, fanout, topic, headers)");
+            logger.error("Failed to declare exchange '{}'. Valid exchange types: direct, fanout, topic, headers", exchange);
             throw new RabbitHelperException("Failed to declare Exchange: " + exchange, e);
         }
     }
@@ -313,7 +316,7 @@ public abstract class RabbitAbstract {
 
         try (Channel channel = getConnection().createChannel()) {
             channel.queueBind(queue, exchange, routingKey);
-            logger.debug("Queue <{}> bound to exchange <{}>, with routing-key <{}> successfully", queue, exchange, routingKey);
+            logger.debug("Successfully bound queue '{}' to exchange '{}' with routing key '{}'", queue, exchange, routingKey);
         } catch (Exception e) {
             throw new RabbitHelperException("Failed to bind Queue: " + queue, e);
         }
@@ -323,9 +326,9 @@ public abstract class RabbitAbstract {
 
         try (Channel channel = getConnection().createChannel()) {
             channel.exchangeDelete(exchange);
-            logger.debug("Exchange <{}> deleted", exchange);
+            logger.debug("Exchange deleted '{}'", exchange);
         } catch (Exception e) {
-            logger.error("Failed to delete Exchange: {}", exchange);
+            logger.error("Failed to delete exchange: {}", exchange);
             throw new RabbitHelperException(e);
         }
     }
@@ -334,10 +337,10 @@ public abstract class RabbitAbstract {
 
         try (Channel channel = getConnection().createChannel()) {
             channel.queuePurge(queue);
-            logger.debug("Queue <{}> purged successfully", queue);
+            logger.debug("Queue '{}' purged", queue);
         } catch (Exception e) {
-            logger.error("Failed to purge Queue: {}", queue);
-            throw new RabbitHelperException("Failed to purge Queue: " + queue, e);
+            logger.error("Failed to purge queue '{}'", queue);
+            throw new RabbitHelperException("Failed to purge queue: " + queue, e);
         }
     }
 
@@ -345,7 +348,7 @@ public abstract class RabbitAbstract {
 
         try (Channel channel = getConnection().createChannel()) {
             channel.queueDelete(queue);
-            logger.debug("Queue <{}> deleted", queue);
+            logger.debug("Queue '{}' deleted", queue);
         } catch (Exception e) {
             logger.error("Failed to delete Queue: {}", queue);
             throw new RabbitHelperException(e);
@@ -363,9 +366,8 @@ public abstract class RabbitAbstract {
                             MessageFormat.format("Queue <{0}> expected to be empty but contains messages", queue)));
         } catch (ConditionTimeoutException e) {
             throw new AssertionError(
-                    MessageFormat.format(
-                            "Queue <{0}> expected to be empty but has <{1}> messages within {2}",
-                            queue, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
+                    "Expected queue '%s' to be empty, but got <%d> messages within %s"
+                            .formatted(queue, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
         }
     }
 
@@ -377,9 +379,8 @@ public abstract class RabbitAbstract {
                             getNumberOfMessagesInQueueMethod(queue)));
         } catch (ConditionTimeoutException e) {
             throw new AssertionError(
-                    MessageFormat.format(
-                            "Queue <{0}> expected to be not empty but has no messages within {1}",
-                            queue, formatMilliseconds(providedAwaitMs)));
+                    "Expected queue '%s' to be not empty, but got no messages within %s"
+                            .formatted(queue, formatMilliseconds(providedAwaitMs)));
         }
     }
 
@@ -391,9 +392,8 @@ public abstract class RabbitAbstract {
                             getNumberOfMessagesInQueueMethod(queue)));
         } catch (ConditionTimeoutException e) {
             throw new AssertionError(
-                    MessageFormat.format(
-                            "Count messages from queue <{0}> expected to be EXACTLY <{1}> but got <{2}> within {3}",
-                            queue, expectedCount, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
+                    "Expected EXACTLY <%d> messages in queue '%s', but got <%d> within %s"
+                            .formatted(expectedCount, queue, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
         }
     }
 

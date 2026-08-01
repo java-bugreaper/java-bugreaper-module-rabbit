@@ -28,14 +28,14 @@ class RabbitAssertsCatchTests extends RabbitMqContainerSetup {
 
         MatcherAssert.assertThat(
                 exception.getMessage(),
-                is("Queue <count_assert_1> expected to be not empty but has no messages within 200 milliseconds"));
+                is("Expected queue 'count_assert_1' to be not empty, but got no messages within 200 milliseconds"));
 
         Throwable exception2 = assertThrows(AssertionError.class, () ->
                 rabbit.seeQueueIsNotEmpty(queue));
 
         MatcherAssert.assertThat(
                 exception2.getMessage(),
-                is("Queue <count_assert_1> expected to be not empty but has no messages within 300 milliseconds"));
+                is("Expected queue 'count_assert_1' to be not empty, but got no messages within 300 milliseconds"));
     }
 
     @Test
@@ -50,14 +50,14 @@ class RabbitAssertsCatchTests extends RabbitMqContainerSetup {
 
         MatcherAssert.assertThat(
                 exception.getMessage(),
-                is("Queue <count_assert_2> expected to be empty but has <1> messages within 400 milliseconds"));
+                is("Expected queue 'count_assert_2' to be empty, but got <1> messages within 400 milliseconds"));
 
         Throwable exception2 = assertThrows(AssertionError.class, () ->
                 rabbit.seeQueueIsEmpty(queue));
 
         MatcherAssert.assertThat(
                 exception2.getMessage(),
-                is("Queue <count_assert_2> expected to be empty but has <1> messages within 300 milliseconds"));
+                is("Expected queue 'count_assert_2' to be empty, but got <1> messages within 300 milliseconds"));
     }
 
     @Test
@@ -68,20 +68,20 @@ class RabbitAssertsCatchTests extends RabbitMqContainerSetup {
         rabbit.pushToQueue(queue, "test");
 
         Throwable exception = assertThrows(AssertionError.class, () ->
-                rabbit.withAwaitMs(200).seeQueueMessageCountIsExactly(queue, 2));
+                rabbit.withAwaitMs(200).seeMessagesCountInQueueExactly(queue, 2));
 
         MatcherAssert.assertThat(
                 "Exception on seeQueueIsEmpty",
                 exception.getMessage(),
-                is("Count messages from queue <count_assert_3> expected to be EXACTLY <2> but got <1> within 200 milliseconds"));
+                is("Expected EXACTLY <2> messages in queue 'count_assert_3', but got <1> within 200 milliseconds"));
 
         Throwable exception2 = assertThrows(AssertionError.class, () ->
-                rabbit.seeQueueMessageCountIsExactly(queue, 2));
+                rabbit.seeMessagesCountInQueueExactly(queue, 2));
 
         MatcherAssert.assertThat(
                 "Exception on seeQueueIsEmpty",
                 exception2.getMessage(),
-                is("Count messages from queue <count_assert_3> expected to be EXACTLY <2> but got <1> within 300 milliseconds"));
+                is("Expected EXACTLY <2> messages in queue 'count_assert_3', but got <1> within 300 milliseconds"));
     }
 
     @Test
@@ -97,7 +97,7 @@ class RabbitAssertsCatchTests extends RabbitMqContainerSetup {
         MatcherAssert.assertThat(
                 "Exception on seeQueueIsEmpty",
                 exception1.getMessage(),
-                is("Queue <empty-queue> expected to be not empty but has no messages within 210 milliseconds"));
+                is("No messages were received from queue 'empty-queue' within 210 milliseconds"));
 
         Throwable exception2 = assertThrows(ConditionTimeoutException.class, () ->
                 rabbit.grabMessagesFromQueue(queue));
@@ -105,7 +105,7 @@ class RabbitAssertsCatchTests extends RabbitMqContainerSetup {
         MatcherAssert.assertThat(
                 "Exception on seeQueueIsEmpty",
                 exception2.getMessage(),
-                is("Queue <empty-queue> expected to be not empty but has no messages within 300 milliseconds"));
+                is("No messages were received from queue 'empty-queue' within 300 milliseconds"));
     }
 
 }

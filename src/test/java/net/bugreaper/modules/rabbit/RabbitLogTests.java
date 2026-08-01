@@ -48,7 +48,7 @@ class RabbitLogTests extends RabbitMqContainerSetup {
 
         assertEquals(
                 String.format("""
-                [[INFO] Messages consumed from queue <%s>: %d]""", queue, 2),
+                [[INFO] Messages consumed from queue '%s': %d]""", queue, 2),
                 logWatcher.getLoggedEvents(Level.INFO).toString());
 
         MatcherAssert.assertThat(
@@ -83,7 +83,7 @@ class RabbitLogTests extends RabbitMqContainerSetup {
 
         assertEquals(
                 String.format("""
-                [[INFO] Messages read from queue <%s>: %d]""", queue, 2),
+                [[INFO] Messages read from queue '%s': %d]""", queue, 2),
                 logWatcher.getLoggedEvents(Level.INFO).toString());
 
         MatcherAssert.assertThat(
@@ -117,14 +117,14 @@ class RabbitLogTests extends RabbitMqContainerSetup {
 
         assertEquals(
                 String.format("""
-                [[WARN] Count of messages in queue <%s> is <%d>: more than maxMessages(%d) in config
-                only last messages will be consumed to list (can be changed by .setMaxConsumeMessages(int) or config 'max-consumed-messages')]""",
-                        queue, 3, 2),
+                [[WARN] Queue '%s' contains <3> messages, which exceeds the configured maxMessages(2).
+                Only the latest messages will be consumed. Change the limit using .setMaxConsumeMessages(int) or the 'max-consumed-messages' configuration.]""",
+                        queue),
                 logWatcher.getLoggedEvents(Level.WARN).toString());
 
         assertEquals(
                 String.format("""
-                [[INFO] Messages consumed from queue <%s>: %d]""", queue, 2),
+                [[INFO] Messages consumed from queue '%s': %d]""", queue, 2),
                 logWatcher.getLoggedEvents(Level.INFO).toString());
 
         MatcherAssert.assertThat(
@@ -160,7 +160,7 @@ class RabbitLogTests extends RabbitMqContainerSetup {
 
         assertEquals(
                 String.format("""
-                [[INFO] Messages read from queue <%s>: %d]""", queue, 2),
+                [[INFO] Messages read from queue '%s': %d]""", queue, 2),
                 logWatcher.getLoggedEvents(Level.INFO).toString());
 
         MatcherAssert.assertThat(
@@ -194,7 +194,7 @@ class RabbitLogTests extends RabbitMqContainerSetup {
 
         assertEquals(
                 String.format("""
-                [[INFO] Messages consumed from queue <%s>: %d]""", queue, 2),
+                [[INFO] Messages consumed from queue '%s': %d]""", queue, 2),
                 logWatcher.getLoggedEvents(Level.INFO).toString());
 
         MatcherAssert.assertThat(

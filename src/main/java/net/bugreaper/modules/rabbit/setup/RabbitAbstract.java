@@ -254,9 +254,9 @@ public abstract class RabbitAbstract {
 
         try (Channel channel = getConnection().createChannel()) {
             count = channel.messageCount(queue);
-            logger.debug("In Queue <{}> - {} message/s", queue, count);
+            logger.debug("In queue '{}' - {} message/s", queue, count);
         } catch (Exception e) {
-            throw new RabbitHelperException("Failed to interact with Queue: " + queue, e);
+            throw new RabbitHelperException("Failed to interact with queue: " + queue, e);
         }
         return (int) count;
     }
@@ -268,9 +268,9 @@ public abstract class RabbitAbstract {
         try (Channel channel = getConnection().createChannel()) {
             attachJson("message", message);
             channel.basicPublish("", queue, true, null, message.getBytes(StandardCharsets.UTF_8));
-            logger.debug("Message pushed:\n{} \nto Queue: {}", message, queue);
+            logger.debug("Message pushed:\n{} \nto queue: {}", message, queue);
         } catch (Exception e) {
-            logger.error("Failed to push message to Queue: {}", queue);
+            logger.error("Failed to push message to queue: {}", queue);
             throw new RabbitHelperException(e);
         }
     }
@@ -297,7 +297,7 @@ public abstract class RabbitAbstract {
             logger.debug("Queue '{}' declared", queue);
         } catch (Exception e) {
             logger.error("Failed to declare queue: {}", queue);
-            throw new RabbitHelperException("Failed to declare Queue", e);
+            throw new RabbitHelperException("Failed to declare queue: " + queue, e);
         }
     }
 
@@ -308,7 +308,7 @@ public abstract class RabbitAbstract {
             logger.debug("Exchange declared '{}'", exchange);
         } catch (Exception e) {
             logger.error("Failed to declare exchange '{}'. Valid exchange types: direct, fanout, topic, headers", exchange);
-            throw new RabbitHelperException("Failed to declare Exchange: " + exchange, e);
+            throw new RabbitHelperException("Failed to declare exchange: " + exchange, e);
         }
     }
 
@@ -318,7 +318,7 @@ public abstract class RabbitAbstract {
             channel.queueBind(queue, exchange, routingKey);
             logger.debug("Successfully bound queue '{}' to exchange '{}' with routing key '{}'", queue, exchange, routingKey);
         } catch (Exception e) {
-            throw new RabbitHelperException("Failed to bind Queue: " + queue, e);
+            throw new RabbitHelperException("Failed to bind queue: " + queue, e);
         }
     }
 

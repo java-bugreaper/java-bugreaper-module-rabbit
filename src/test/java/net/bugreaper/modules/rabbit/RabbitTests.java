@@ -3,10 +3,7 @@ package net.bugreaper.modules.rabbit;
 import com.fasterxml.jackson.databind.JsonNode;
 import net.bugreaper.core.utils.AllureAssert;
 import net.bugreaper.core.utils.AllureResultLoader;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqContainerSetup;
 
@@ -17,6 +14,10 @@ class RabbitTests extends RabbitMqContainerSetup {
 
     private final Rabbit rabbit = getRabbit();
 
+    @BeforeAll
+    static void cleanResults() {
+        AllureResultLoader.cleanResultsDir();
+    }
 
     @Test
     void createQueue_pushMessageToQueue_checkNotEmpty_checkCount() {
@@ -26,7 +27,7 @@ class RabbitTests extends RabbitMqContainerSetup {
         rabbit.declareQueue(queue, false, false, false, null);
         rabbit.pushToQueue(queue, "test_message");
         rabbit.seeQueueIsNotEmpty(queue);
-        rabbit.seeQueueMessageCountIsExactly(queue, 1);
+        rabbit.seeMessagesCountInQueueExactly(queue, 1);
     }
 
     @Test
@@ -38,7 +39,7 @@ class RabbitTests extends RabbitMqContainerSetup {
         rabbit.pushToQueue(queue, "test_message");
         rabbit.purgeQueue(queue);
         rabbit.seeQueueIsEmpty(queue);
-        rabbit.seeQueueMessageCountIsExactly(queue, 0);
+        rabbit.seeMessagesCountInQueueExactly(queue, 0);
     }
 
     @Test
@@ -140,7 +141,7 @@ class RabbitTests extends RabbitMqContainerSetup {
         rabbit.pushToQueue(queue, lastMessage);
 
         rabbit.seeQueueIsNotEmpty(queue);
-        rabbit.seeQueueMessageCountIsExactly(queue, 1);
+        rabbit.seeMessagesCountInQueueExactly(queue, 1);
 
         rabbit.seeMessagesHaveEqualJson(queue, lastMessage);
     }
@@ -170,7 +171,7 @@ class RabbitTests extends RabbitMqContainerSetup {
         JsonNode result = AllureResultLoader.loadByTestName("grabAndJsonContainsExtendedTest");
 
         AllureAssert.assertThat(result)
-                .hasStep("(Rabbit) Grab messages from queue: <json_1>")
+                .hasStep("(Rabbit) Grab messages from queue: 'json_1'")
                 //list reversed!
                 .hasAttachment("Messages(2) list:", """
                         [

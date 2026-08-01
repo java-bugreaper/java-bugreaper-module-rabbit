@@ -3,10 +3,7 @@ package net.bugreaper.modules.rabbit;
 import com.fasterxml.jackson.databind.JsonNode;
 import net.bugreaper.core.utils.AllureAssert;
 import net.bugreaper.core.utils.AllureResultLoader;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.parallel.Isolated;
 import testcontainers.RabbitMqContainerSetup;
 import java.nio.file.Path;
@@ -20,6 +17,11 @@ import static org.hamcrest.Matchers.*;
 class RabbitMultipleTests extends RabbitMqContainerSetup {
 
     private final Rabbit rabbit = getRabbit().setAwaitMs(3000);
+
+    @BeforeAll
+    static void cleanResults() {
+        AllureResultLoader.cleanResultsDir();
+    }
 
     @Test
     void testStringMatchers() {
@@ -102,11 +104,11 @@ class RabbitMultipleTests extends RabbitMqContainerSetup {
         rabbit.pushToQueue(queue, "1");
         rabbit.pushToQueue(queue, "2");
 
-        rabbit.seeQueueMessageCountIsExactly(queue, 2);
+        rabbit.seeMessagesCountInQueueExactly(queue, 2);
 
         rabbit.pushToQueue(queue, "3");
 
-        rabbit.seeQueueMessageCountIsExactly(queue, 3);
+        rabbit.seeMessagesCountInQueueExactly(queue, 3);
 
     }
 
@@ -125,7 +127,7 @@ class RabbitMultipleTests extends RabbitMqContainerSetup {
 
         rabbit.pushToQueue(queue, "3");
 
-        rabbit.seeQueueMessageCountIsExactly(queue, 1);
+        rabbit.seeMessagesCountInQueueExactly(queue, 1);
 
     }
 
@@ -213,12 +215,12 @@ class RabbitMultipleTests extends RabbitMqContainerSetup {
         JsonNode result = AllureResultLoader.loadByTestName("testGrabFromQueueOnlyLatAndCleanQueue");
 
         AllureAssert.assertThat(result)
-                .hasStep("(Rabbit) Declare Queue: <test_read2>")
+                .hasStep("(Rabbit) Declare queue: 'test_read2'")
 
-                .hasStep("(Rabbit) Push message to Queue: <test_read2>")
+                .hasStep("(Rabbit) Push message to queue: 'test_read2'")
                 .hasAttachment("message", "dummy1")
 
-                .hasStep("(Rabbit)[ASSERT] Queue: <test_read2> is empty");
+                .hasStep("(Rabbit)[ASSERT] Queue: 'test_read2' is empty");
     }
 
     @Test

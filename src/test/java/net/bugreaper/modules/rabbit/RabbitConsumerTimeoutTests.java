@@ -32,7 +32,7 @@ class RabbitConsumerTimeoutTests extends RabbitMqContainerSetup {
         MatcherAssert.assertThat(
                 "Exception on grab queue by consumer timeout",
                 exception.getMessage(),
-                StringContains.containsString("Consuming stopped, time limit reached: 2 milliseconds (use setConsumerTimeoutMs if need)"));
+                StringContains.containsString("Consuming interrupted after reaching the time limit"));
     }
 
 }

@@ -2,6 +2,7 @@ package net.bugreaper.modules.rabbit.interfaces;
 
 
 import net.bugreaper.modules.rabbit.exceptions.RabbitHelperException;
+import org.awaitility.core.ConditionTimeoutException;
 
 
 /**
@@ -12,79 +13,91 @@ public interface RabbitAsserts {
 
 
     /**
-     * Assert that queue is empty
-     * <p><b>with await</b>
+     * Asserts that the queue is empty.
+     *
+     * <p><b>Uses await.</b></p>
      *
      * @param queue queue name
-     * @throws AssertionError        on assert fail
-     * @throws RabbitHelperException on other RabbitMQ errors
+     * @throws AssertionError        if the assertion fails
+     * @throws RabbitHelperException if a RabbitMQ error occurs
      */
     void seeQueueIsEmpty(String queue);
 
     /**
-     * Assert that queue is not empty
-     * <p><b>with await</b>
+     * Asserts that the queue is not empty.
+     * 
+     * <p><b>Uses await.</b></p>
      *
      * @param queue queue name
-     * @throws AssertionError on assert fail
-     * @throws RabbitHelperException     on other RabbitMQ errors
+     * @throws AssertionError if the assertion fails
+     * @throws RabbitHelperException     if a RabbitMQ error occurs
      */
     void seeQueueIsNotEmpty(String queue);
 
     /**
-     * Assert that count of messages in queue is equal to expected
-     * <p><b>with await</b>
+     * Asserts that the number of messages in the queue is exactly the expected count.
+     *
+     * <p><b>Uses await.</b></p>
      *
      * @param queue         queue name
-     * @param expectedCount expected count
-     * @throws AssertionError on assert fail
-     * @throws RabbitHelperException     on other RabbitMQ errors
+     * @param expectedCount expected number of messages
+     * @throws AssertionError if the assertion fails
+     * @throws RabbitHelperException     if a RabbitMQ error occurs
      */
-    void seeQueueMessageCountIsExactly(String queue, int expectedCount);
+    void seeMessagesCountInQueueExactly(String queue, int expectedCount);
 
     /**
-     * Assert that at least messages in queue contains JSON (part OR equal)
-     * <p><b>wait for first message</b>
+     /**
+     * Asserts that at least one of messages in queue is equal to the specified JSON with strict array ordering.
+     *
+     * <p><b>Uses await until at least one message exists.</b></p>
      *
      * @param queue            queue name
-     * @param expectedJsonPart expected JSON part
-     * @throws AssertionError           on assert fail
-     * @throws IllegalArgumentException on wrong JSON type
-     * @throws RabbitHelperException    on other RabbitMQ errors
+     * @param expectedJsonPart expected full JSON with strict array ordering
+     * @throws AssertionError           if the assertion fails
+     * @throws ConditionTimeoutException if the queue remains empty until the await timeout expires
+     * @throws IllegalArgumentException if the provided data is not valid JSON
+     * @throws RabbitHelperException    if a RabbitMQ error occurs
      */
     void seeMessagesContainJson(String queue, String expectedJsonPart);
 
-    /**
-     * Assert that at least one of messages in queue equal expected JSON
-     * <p><b>wait for first message</b>
+     /**
+     * Asserts that at least one of messages in queue contains the specified JSON without strict array ordering.
+     *
+     * <p><b>Uses await until at least one message exists.</b></p>
      *
      * @param queue        queue name
-     * @param expectedJson expected JSON
-     * @throws AssertionError           on assert fail
-     * @throws IllegalArgumentException on wrong JSON type
-     * @throws RabbitHelperException    on other RabbitMQ errors
+     * @param expectedJson expected full JSON with strict array ordering
+     * @throws AssertionError           if the assertion fails
+     * @throws ConditionTimeoutException if the queue remains empty until the await timeout expires
+     * @throws IllegalArgumentException if the provided data is not valid JSON
+     * @throws RabbitHelperException    if a RabbitMQ error occurs
      */
     void seeMessagesHaveEqualJson(String queue, String expectedJson);
 
     /**
-     * Assert that at least one of messages in queue equal to string
-     * <p><b>wait for first message</b>
+     * Asserts that at least one message in the queue is equal to the expected text.
+     *
+     * <p><b>Uses await until at least one message exists.</b></p>
      *
      * @param queue        queue name
-     * @param expectedText expected string
-     * @throws AssertionError        on assert fail
-     * @throws RabbitHelperException on other RabbitMQ errors
+     * @param expectedText expected message text
+     * @throws AssertionError        if the assertion fails
+     * @throws ConditionTimeoutException if the queue remains empty until the await timeout expires
+     * @throws RabbitHelperException    if a RabbitMQ error occurs
      */
     void seeMessagesHaveEqualText(String queue, String expectedText);
 
     /**
-     * Assert that at least one of messages in queue contains string
-     * <p><b>wait for first message</b>
+     * Asserts that at least one of messages in queue contains the specified text.
+     *
+     * <p><b>Uses await until at least one message exists.</b></p>
      *
      * @param queue        queue name
-     * @param expectedPart expected string part
-     * @throws AssertionError        on assert fail
-     * @throws RabbitHelperException on other RabbitMQ errors
+     * @param expectedPart expected text part
+     * @throws AssertionError        if the assertion fails
+     * @throws ConditionTimeoutException if the queue remains empty until the await timeout expires
+     * @throws RabbitHelperException    if a RabbitMQ error occurs
      */
     void seeMessagesContainText(String queue, String expectedPart);
 

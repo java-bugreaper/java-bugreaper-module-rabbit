@@ -18,133 +18,151 @@ public interface RabbitInt {
     // Exchanges
 
     /**
-     * Declare exchange
+     * Declares an exchange.
      *
      * @param exchange     exchange name
      * @param exchangeType exchange type (valid types: direct, fanout, topic, headers)
-     * @throws RabbitHelperException if failed to declare exchange.
-     *                               <p> Not cause error if exchange exists with same type
+     * @throws RabbitHelperException if exchange declaration fails
+     *
+     * <p>No error is thrown if an exchange with the same name and type already exists.</p>
      */
     void declareExchange(String exchange, String exchangeType);
 
     /**
-     * Delete exchange
+     * Deletes an exchange.
      *
      * @param exchange exchange name
-     * @throws RabbitHelperException if failed to delete exchange.
-     *                               <p> Not cause error if exchange not exists
+     * @throws RabbitHelperException if exchange deletion fails
+     *
+     * <p>No error is thrown if the exchange does not exist.</p>
      */
     void deleteExchange(String exchange);
 
     /**
-     * Push message to exchange with routing-key
+     * Publishes a message to an exchange with a routing key.
      *
      * @param exchange   exchange name
-     * @param routingKey routing-key
-     * @param message    String with message
-     * @throws RabbitHelperException if failed to push message or if exchange not exists
+     * @param routingKey routing key
+     * @param message    message content
+     * @throws RabbitHelperException if publishing the message fails or the exchange does not exist
      */
     void pushToExchange(String exchange, String routingKey, String message);
 
     // Queues
 
     /**
-     * Declare queue with default parameters
-     * (durable:false, exclusive:false, autoDelete:false, arguments:null)
+     * Declares a queue with default parameters.
+     *
+     * <p>Default parameters:
+     * durable: {@code false}, exclusive: {@code false}, autoDelete: {@code false},
+     * arguments: {@code null}</p>
      *
      * @param queue queue name
-     * @throws RabbitHelperException if failed to declare queue.
-     *                               <p> Not cause error if queue exists with same params
+     * @throws RabbitHelperException if queue declaration fails
+     *
+     * <p>No error is thrown if a queue with the same name and parameters already exists.</p>
      */
     void declareQueue(String queue);
 
     /**
-     * Declare queue with parameters
+     * Declares a queue with custom parameters.
      *
      * @param queue      queue name
-     * @param durable    true if we are declaring a durable queue (the queue will survive a server restart)
-     * @param exclusive  true if we are declaring an exclusive queue (restricted to this connection)
-     * @param autoDelete true if we are declaring an autodelete queue (server will delete it when no longer in use)
-     * @param arguments  other properties (construction arguments) for the queue
-     * @throws RabbitHelperException if failed to declare queue
+     * @param durable    {@code true} if the queue should survive a server restart
+     * @param exclusive  {@code true} if the queue is restricted to this connection
+     * @param autoDelete {@code true} if the queue should be deleted when no longer in use
+     * @param arguments  additional queue properties
+     * @throws RabbitHelperException if queue declaration fails
      */
     void declareQueue(String queue, boolean durable, boolean exclusive, boolean autoDelete, Map<String, Object> arguments);
 
     /**
-     * Bind queue to exchange by routing-key
+     * Binds a queue to an exchange using a routing key.
      *
      * @param queue      queue name
      * @param exchange   exchange name
-     * @param routingKey routing-key
-     * @throws RabbitHelperException if failed to bind queue
+     * @param routingKey routing key
+     * @throws RabbitHelperException if queue binding fails
      */
     void bindQueue(String queue, String exchange, String routingKey);
 
     /**
-     * Purge queue
+     * Purges a queue by removing all messages.
      *
      * @param queue queue name
-     * @throws RabbitHelperException if failed to purge queue
+     * @throws RabbitHelperException if queue purge fails
      */
     void purgeQueue(String queue);
 
     /**
-     * Delete queue
+     * Deletes a queue.
      *
      * @param queue queue name
-     * @throws RabbitHelperException if failed to delete queue
-     * <p>Not cause error if queue not exists</p>
+     * @throws RabbitHelperException if queue deletion fails
+     *
+     * <p>No error is thrown if the queue does not exist.</p>
      */
     void deleteQueue(String queue);
 
     /**
-     * Push message to queue
+     * Publishes a message to a queue.
      *
      * @param queue   queue name
-     * @param message String with message
-     * @throws RabbitHelperException if failed to push message or queue not exist
+     * @param message message content
+     * @throws RabbitHelperException if publishing the message fails or the queue does not exist
      */
     void pushToQueue(String queue, String message);
 
     // Get data
 
     /**
-     * Grab messages to list
-     * <p><b>wait for first message</b>
-     * <p>Max count of messages set in config (grab last messages)</p>
-     * <p>List will be reversed (newest messages first - for fast tests)</p>
+     * Grabs messages from a queue using a consumer.
+     *
+     * <p><b>Uses await until at least one message exists in the queue.</b></p>
+     *
+     * <p>The maximum number of messages is configured globally
+     * (only the latest messages are grabbed).</p>
+     *
+     * <p>Messages are returned in reverse order (newest messages first)
+     * to optimize processing when working with large amounts of data.</p>
+     *
+     * <p>Example:
+     * {@code grabMessagesFromQueue("test_queue", "my-key").seeListAnyEquals("my message")}
+     * </p>
      *
      * @param queue queue name
-     * @return  {@link AssertableStringList}
-     * <p> EXAMPLE:
-     * <p>grabMessagesFromQueue("test_queue").seeListAnyEquals("my message")
-     * @throws RabbitHelperException if failed to read messages.
-     * @throws ConditionTimeoutException if no messages in queue (await)
+     * @return {@link AssertableStringList}
+     * @throws ConditionTimeoutException if the queue remains empty until the await timeout expires
+     * @throws RabbitHelperException    if a RabbitMQ error occurs
      */
     AssertableStringList grabMessagesFromQueue(String queue);
 
     /**
-     * Read messages to list
-     * <p> no awaiting no limits, <b>left messages in queue after read</b>
-     * <p>List will be reversed (newest messages first - for fast tests)</p>
+     * Reads messages from a queue without consuming them.
+     *
+     * <p>No awaiting and no message count limits are applied.
+     * Messages remain in the queue after reading.</p>
+     *
+     * <p>Messages are returned in reverse order (newest messages first)
+     * to optimize processing when working with large amounts of data.</p>
+     *
+     * <p>Example:
+     * {@code readMessagesFromQueue("test_queue").seeListAnyEquals("my message")}
+     * </p>
      *
      * @param queue queue name
-     * @return  {@link AssertableStringList}
-     * <p> EXAMPLE:
-     * <p>readMessagesFromQueue("test_queue").seeListAnyEquals("my message")
-     * @throws RabbitHelperException if failed to read messages.
-     *
+     * @return {@link AssertableStringList}
+     * @throws RabbitHelperException if a RabbitMQ error occurs
      */
     AssertableStringList readMessagesFromQueue(String queue);
 
     /**
-     * Return number of messages in queue
+     * Returns the number of messages in a queue.
      *
      * @param queue queue name
-     * @return int with messages count
-     * @throws RabbitHelperException if failed to get messages count from queue.
-     *                               <p> Not cause error if queue exists with same params
+     * @return number of messages in the queue
+     * @throws RabbitHelperException if a RabbitMQ error occurs
      */
-    int getQueueMessageCount(String queue);
+    int getMessagesCountInQueue(String queue);
 
 }

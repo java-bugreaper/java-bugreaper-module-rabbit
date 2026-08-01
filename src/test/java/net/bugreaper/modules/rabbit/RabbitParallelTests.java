@@ -29,7 +29,7 @@ class RabbitParallelTests extends RabbitMqContainerSetup {
         CompletableFuture<Void> future1 = CompletableFuture.runAsync(() -> rabbitConfig.seeQueueIsNotEmpty(queue));
 
         CompletableFuture<Void> future2 = CompletableFuture.runAsync(() -> pushWithSleep(rabbitConfig, queue, "test_1"));
-        CompletableFuture<Void> future3 = CompletableFuture.runAsync(() -> rabbitConfig.seeQueueMessageCountIsExactly(queue, 1));
+        CompletableFuture<Void> future3 = CompletableFuture.runAsync(() -> rabbitConfig.seeMessagesCountInQueueExactly(queue, 1));
 
         CompletableFuture.allOf(future1, future2, future3).join();
     }

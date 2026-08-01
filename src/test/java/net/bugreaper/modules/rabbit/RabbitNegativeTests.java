@@ -40,7 +40,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbit.purgeQueue(queue));
 
-        assertEquals("Failed to purge Queue: "  + queue,
+        assertEquals("Failed to purge queue: "  + queue,
                 exception.getMessage(),
                 "Exception on purge absent queue error");
     }
@@ -71,7 +71,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         MatcherAssert.assertThat(
                 "Exception on grab message from empty queue",
                 exception.getMessage(),
-                is("Queue <grab_empty> expected to be not empty but has no messages within 2 seconds"));
+                is("No messages were received from queue 'grab_empty' within 2 seconds"));
     }
 
     @Test
@@ -118,7 +118,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         rabbit.deleteQueue(queue);
 
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
-                rabbit.getQueueMessageCount(queue));
+                rabbit.getMessagesCountInQueue(queue));
 
         assertEquals("Failed to interact with Queue: deleted_queue",
                 exception.getMessage(),

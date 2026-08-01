@@ -47,11 +47,11 @@ class RabbitConfigTests extends RabbitMqContainerSetup {
 
         rabbit.pushToQueue(queue, "test_text");
         rabbit.pushToQueue(queue, "test_text");
-        rabbit.seeQueueMessageCountIsExactly(queue, 2);
+        rabbit.seeMessagesCountInQueueExactly(queue, 2);
 
         MatcherAssert.assertThat(
                 "getMessagesCount and assert",
-                rabbit.getQueueMessageCount(queue),
+                rabbit.getMessagesCountInQueue(queue),
                 is(2));
 
 
@@ -85,11 +85,11 @@ class RabbitConfigTests extends RabbitMqContainerSetup {
 
         rabbitConfig.pushToQueue(queue, "test_text");
         rabbitConfig.pushToQueue(queue, "test_text");
-        rabbitConfig.seeQueueMessageCountIsExactly(queue, 2);
+        rabbitConfig.seeMessagesCountInQueueExactly(queue, 2);
 
         MatcherAssert.assertThat(
                 "getMessagesCount and assert",
-                rabbitConfig.getQueueMessageCount(queue),
+                rabbitConfig.getMessagesCountInQueue(queue),
                 is(2));
 
         assertEquals(String.format("""

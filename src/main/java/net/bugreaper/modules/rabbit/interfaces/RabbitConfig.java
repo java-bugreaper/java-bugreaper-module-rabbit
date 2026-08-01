@@ -9,51 +9,53 @@ import net.bugreaper.modules.rabbit.Rabbit;
 public interface RabbitConfig {
 
     /**
-     * Configure global await for asserts with await or consumers
+     * Configures the global await timeout for assertions and operations that use await.
      *
-     * @param awaitMs ms wait for first message
+     * @param awaitMs await timeout in milliseconds
      * @return this instance for method chaining
-     * @throws IllegalArgumentException on invalid setup
+     * @throws IllegalArgumentException if the provided timeout is invalid or less than 200 milliseconds
      */
     Rabbit setAwaitMs(int awaitMs);
 
     /**
-     * Configure await for next assert (or consumer) with await (than await rollback to global)
-     * global {@link #setAwaitMs(int)} will be ignored
+     * Sets a custom await timeout for the next assertion or consumer operation.
      *
-     * @param awaitMs ms await
+     * <p>After the operation is completed, the timeout is reset to the global value
+     * configured by {@link #setAwaitMs(int)}.</p>
+     *
+     * @param awaitMs await timeout in milliseconds
      * @return this instance for method chaining
-     * @throws IllegalArgumentException on invalid setup
+     * @throws IllegalArgumentException if the timeout is invalid
      */
     Rabbit withAwaitMs(int awaitMs);
 
 
     /**
-     * Overrides the maxConsumedMessages default
-     * <p>Maximum number of messages consumed to list.
-     * The consumer retrieves only the most recent messages up to the configured limit, discarding older messages beyond the threshold.</p>
+     * Sets the maximum number of latest messages to consume.
      *
-     * @param maxMessages max count of messages from end that will be consumed before break
+     * @param maxMessages maximum number of messages to consume from the latest offset
      * @return this instance for method chaining
-     * @throws IllegalArgumentException on invalid setup
+     * @throws IllegalArgumentException if maxMessages is less than 1
      */
     Rabbit setMaxConsumeMessages(int maxMessages);
 
     /**
-     * Overrides the consumerTimeoutMs default
-     * <p>Brake consumer on time has run out</p>
+     * Sets the consumer timeout.
      *
-     * @param consumerTimeoutMs ms timeout for consumer
+     * @param consumerTimeoutMs maximum consumer execution time in milliseconds before interruption
      * @return this instance for method chaining
-     * @throws IllegalArgumentException on invalid setup
+     * @throws IllegalArgumentException if the value is invalid
      */
     Rabbit setConsumerTimeoutMs(int consumerTimeoutMs);
 
     /**
-     * Overrides the reverseMessages default
-     * <p>Reverse consumed or read messages in list</p>
+     * Sets the message ordering behavior.
      *
-     * @param reverseMessages true=reverse false=not reverse
+     * <p>Controls whether consumed messages are returned in reverse order
+     * (newest messages first).</p>
+     *
+     * @param reverseMessages {@code true} to return messages in reverse order,
+     *                        {@code false} to keep the original order
      * @return this instance for method chaining
      */
     Rabbit setReverseMessages(boolean reverseMessages);

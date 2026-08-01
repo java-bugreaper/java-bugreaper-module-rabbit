@@ -12,13 +12,22 @@ import java.util.Map;
 
 
 /**
- * This class consists methods that operate with RabbitMq
+ * Kafka helper that provides a common API for operating with Kafka RabbitMQ
  *
- * <p>For one instance run recommended: {@code Rabbit rabbit = Rabbit.getInstance();}</p>
+ * <p>It is recommended to use a single instance:
+ * {@code Rabbit rabbit = Rabbit.getInstance();}
+ * </p>
  *
- * <p> for testing recommended clean queues before test
- * <p> grab messages limited, by default {@link RabbitAbstract#maxConsumedMessages} (grab last messages) (can be changed by {@link Rabbit#setMaxConsumeMessages(int)})
- * <p> Await for first message, by default {@link #awaitMs} (can be changed by {@link Rabbit#setAwaitMs(int)})
+ * <p>For testing, it is recommended to clean queues before each test.</p>
+ *
+ * <p>Consumed messages are limited by default to
+ * {@link #maxConsumedMessages} (latest messages are grabbed).
+ * The limit can be changed using {@link #setMaxConsumeMessages(int)}.</p>
+ *
+ * <p>Assertions use the default await timeout
+ * {@link #awaitMs} and wait for the first message.
+ * The timeout can be changed using {@link #setAwaitMs(int)} or configuration:
+ * {@code modules.rabbit.await}.</p>
  *
  * @author Oleksii Betin "ambu550"
  * @since 1.0.0
@@ -51,7 +60,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
      * <p>
      * This implementation is thread-safe using method-level synchronization.
      *
-     * @return the singleton instance of {@link Rabbit}
+     * @return the shared instance of {@link Rabbit}
      * @see #Rabbit() config setup
      */
     public static synchronized Rabbit getInstance() {
@@ -63,7 +72,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
     }
 
     /**
-     * Constructs a rabbit client configuration.
+     * Constructs a RabbitMq client using YAML configuration.
      *
      * <p>Loads configuration values from a YAML file.</p>
      *
@@ -77,10 +86,10 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
      *     port: 5673
      *     username: guest
      *     password: admin_pass
-     *     await: 300 # optional
-     *     max-consumed-messages: 15 # optional
-     *     max-consumer-timeout: 1000 # optional
-     *     reverse-messages: true # optional
+     *     await: 300 # (optional)
+     *     max-consumed-messages: 15 # (optional)
+     *     max-consumer-timeout: 1000 # (optional)
+     *     reverse-messages: true # (optional)
      * </pre>
      *
      * <p>Missing required keys will result in configuration errors.
@@ -184,119 +193,119 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
 
 
     @Override
-    @Step("(Rabbit) Push message to Queue: <{queue}>")
+    @Step("(Rabbit) Push message to queue: '{queue}'")
     public void pushToQueue(String queue, String message) {
         pushToQueueMethod(queue, message);
     }
 
     @Override
-    @Step("(Rabbit) Push message to Exchange: <{exchange}> with routingKey: <{routingKey}>")
+    @Step("(Rabbit) Push message to Exchange: '{exchange}' with routingKey '{routingKey}'")
     public void pushToExchange(String exchange, String routingKey, String message) {
         pushToExchangeMethod(exchange, routingKey, message);
     }
 
     @Override
-    @Step("(Rabbit)[ASSERT] Queue: <{queue}> is empty")
+    @Step("(Rabbit)[ASSERT] Queue: '{queue}' is empty")
     public void seeQueueIsEmpty(String queue) {
         seeQueueIsEmptyMethod(queue, await());
     }
 
     @Override
-    @Step("(Rabbit)[ASSERT] Queue: <{queue}> is NOT empty")
+    @Step("(Rabbit)[ASSERT] Queue: '{queue}' is NOT empty")
     public void seeQueueIsNotEmpty(String queue) {
         seeQueueIsNotEmptyMethod(queue, await());
     }
 
     @Override
-    @Step("(Rabbit)[ASSERT] Queue: <{queue}> contains {expectedCount} messages")
-    public void seeQueueMessageCountIsExactly(String queue, int expectedCount) {
+    @Step("(Rabbit)[ASSERT] Queue: '{queue}' contains EXACTLY <{expectedCount}> messages")
+    public void seeMessagesCountInQueueExactly(String queue, int expectedCount) {
         seeQueueMessageCountIsExactlyMethod(queue,expectedCount, await());
     }
 
     @Override
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS expected text")
+    @Step("(Rabbit)[ASSERT] Queue: '{queue}' has a message EQUALS expected text")
     public void seeMessagesHaveEqualText(String queue, String expectedText) {
         grabMessagesFromQueue(queue)
                 .seeListAnyEquals(expectedText);
     }
 
     @Override
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS expected text")
+    @Step("(Rabbit)[ASSERT] Queue: '{queue}' has a message CONTAINS expected text")
     public void seeMessagesContainText(String queue, String expectedPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContains(expectedPart);
     }
 
     @Override
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> EQUALS expected JSON")
+    @Step("(Rabbit)[ASSERT] Queue: '{queue}' has a message EQUALS expected JSON")
     public void seeMessagesHaveEqualJson(String queue, String expectedJson) {
         grabMessagesFromQueue(queue)
                 .seeListAnyEqualsJson(expectedJson);
     }
 
     @Override
-    @Step("(Rabbit)[ASSERT] Message in Queue: <{queue}> CONTAINS expected JSON")
+    @Step("(Rabbit)[ASSERT] Queue: '{queue}' has a message CONTAINS expected JSON")
     public void seeMessagesContainJson(String queue, String expectedJsonPart) {
         grabMessagesFromQueue(queue)
                 .seeListAnyContainsJson(expectedJsonPart);
     }
 
     @Override
-    public int getQueueMessageCount(String queue) {
+    public int getMessagesCountInQueue(String queue) {
         return getNumberOfMessagesInQueueMethod(queue);
     }
 
     @Override
-    @Step("(Rabbit) Declare Queue: <{queue}>")
+    @Step("(Rabbit) Declare queue: '{queue}'")
     public void declareQueue(String queue) {
         declareQueueMethod(queue, false, false, false, null);
     }
 
 
     @Override
-    @Step("(Rabbit) Declare Queue: <{queue}>")
+    @Step("(Rabbit) Declare queue: '{queue}'")
     public void declareQueue(String queue, boolean durable, boolean exclusive, boolean autoDelete, Map<String, Object> arguments) {
         declareQueueMethod(queue, durable, exclusive, autoDelete, arguments);
     }
 
     @Override
-    @Step("(Rabbit) Declare Exchange: <{exchange}>")
+    @Step("(Rabbit) Declare exchange: '{exchange}'")
     public void declareExchange(String exchange, String exchangeType) {
         declareExchangeMethod(exchange, exchangeType);
     }
 
     @Override
-    @Step("(Rabbit) Bind Queue: <{queue}> to Exchange: <{exchange}> by key: <{routingKey}>")
+    @Step("(Rabbit) Bind queue: '{queue}' to exchange '{exchange}' by key '{routingKey}'")
     public void bindQueue(String queue, String exchange, String routingKey) {
         bindQueueMethod(queue, exchange, routingKey);
     }
 
     @Override
-    @Step("(Rabbit) Purge Queue: <{queue}>")
+    @Step("(Rabbit) Purge queue: '{queue}'")
     public void purgeQueue(String queue) {
         purgeQueueMethod(queue);
     }
 
     @Override
-    @Step("(Rabbit) Delete Queue: <{queue}>")
+    @Step("(Rabbit) Delete queue: '{queue}'")
     public void deleteQueue(String queue) {
         deleteQueueMethod(queue);
     }
 
     @Override
-    @Step("(Rabbit) Delete Exchange: <{exchange}>")
+    @Step("(Rabbit) Delete exchange: '{exchange}'")
     public void deleteExchange(String exchange) {
         deleteExchangeMethod(exchange);
     }
 
     @Override
-    @Step("(Rabbit) Grab messages from queue: <{queue}>")
+    @Step("(Rabbit) Grab messages from queue: '{queue}'")
     public AssertableStringList grabMessagesFromQueue(String queue) {
         return grabMessagesFromQueueMethod(queue, await());
     }
 
     @Override
-    @Step("(Rabbit) Read messages from queue: <{queue}>")
+    @Step("(Rabbit) Read messages from queue: '{queue}'")
     public AssertableStringList readMessagesFromQueue(String queue) {
         return readMessagesFromQueueMethod(queue);
     }

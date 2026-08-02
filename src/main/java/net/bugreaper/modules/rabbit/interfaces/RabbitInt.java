@@ -54,11 +54,15 @@ public interface RabbitInt {
      * Declares a queue with default parameters.
      *
      * <p>Default parameters:
-     * durable: {@code false}, exclusive: {@code false}, autoDelete: {@code false},
+     * durable: {@code true}, exclusive: {@code false}, autoDelete: {@code false},
      * arguments: {@code null}</p>
      *
      * @param queue queue name
      * @throws RabbitHelperException if queue declaration fails
+     *
+     * <p>The queue is declared as durable to ensure compatibility with RabbitMQ 4.x,
+     * where transient non-exclusive queues ({@code durable=false} and
+     * {@code exclusive=false}) are deprecated and may be rejected by the broker.</p>
      *
      * <p>No error is thrown if a queue with the same name and parameters already exists.</p>
      */

@@ -24,7 +24,7 @@ class RabbitTests extends RabbitMqContainerSetup {
 
         final String queue = "test_queue_1";
 
-        rabbit.declareQueue(queue, false, false, false, null);
+        rabbit.declareQueue(queue, true, false, false, null);
         rabbit.pushToQueue(queue, "test_message");
         rabbit.seeQueueIsNotEmpty(queue);
         rabbit.seeMessagesCountInQueueExactly(queue, 1);

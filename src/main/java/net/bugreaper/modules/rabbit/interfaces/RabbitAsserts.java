@@ -46,14 +46,13 @@ public interface RabbitAsserts {
      */
     void seeMessagesCountInQueueExactly(String queue, int expectedCount);
 
-    /**
      /**
      * Asserts that at least one of messages in queue is equal to the specified JSON with strict array ordering.
      *
      * <p><b>Uses await until at least one message exists.</b></p>
      *
      * @param queue            queue name
-     * @param expectedJsonPart expected full JSON with strict array ordering
+     * @param expectedJsonPart expected JSON subset (array order is ignored, but the number of elements must match if provided)
      * @throws AssertionError           if the assertion fails
      * @throws ConditionTimeoutException if the queue remains empty until the await timeout expires
      * @throws IllegalArgumentException if the provided data is not valid JSON

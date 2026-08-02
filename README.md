@@ -34,6 +34,7 @@ allowing you to write readable and maintainable tests with minimal boilerplate.
 ### Tested with:
 
     rabbitmq:3.8-management
+    rabbitmq:4.3.4
 
 ## Real examples here:
 - ### [Report-rabbit](https://bug-reaper.gitlab.io/java-bugreaper-sandbox/#behaviors)

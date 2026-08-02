@@ -256,7 +256,7 @@ public abstract class RabbitAbstract {
             count = channel.messageCount(queue);
             logger.debug("In queue '{}' - {} message/s", queue, count);
         } catch (Exception e) {
-            throw new RabbitHelperException("Failed to interact with queue: " + queue, e);
+            throw new RabbitHelperException("Failed to interact with queue: '%s'".formatted(queue), e);
         }
         return (int) count;
     }
@@ -270,7 +270,7 @@ public abstract class RabbitAbstract {
             channel.basicPublish("", queue, true, null, message.getBytes(StandardCharsets.UTF_8));
             logger.debug("Message pushed:\n{} \nto queue: {}", message, queue);
         } catch (Exception e) {
-            logger.error("Failed to push message to queue: {}", queue);
+            logger.error("Failed to push message to queue: '%s'".formatted(queue));
             throw new RabbitHelperException(e);
         }
     }
@@ -297,7 +297,7 @@ public abstract class RabbitAbstract {
             logger.debug("Queue '{}' declared", queue);
         } catch (Exception e) {
             logger.error("Failed to declare queue: {}", queue);
-            throw new RabbitHelperException("Failed to declare queue: " + queue, e);
+            throw new RabbitHelperException("Failed to declare queue: '%s'".formatted(queue), e);
         }
     }
 
@@ -308,7 +308,7 @@ public abstract class RabbitAbstract {
             logger.debug("Exchange declared '{}'", exchange);
         } catch (Exception e) {
             logger.error("Failed to declare exchange '{}'. Valid exchange types: direct, fanout, topic, headers", exchange);
-            throw new RabbitHelperException("Failed to declare exchange: " + exchange, e);
+            throw new RabbitHelperException("Failed to declare exchange: '%s'".formatted(exchange), e);
         }
     }
 
@@ -318,7 +318,7 @@ public abstract class RabbitAbstract {
             channel.queueBind(queue, exchange, routingKey);
             logger.debug("Successfully bound queue '{}' to exchange '{}' with routing key '{}'", queue, exchange, routingKey);
         } catch (Exception e) {
-            throw new RabbitHelperException("Failed to bind queue: " + queue, e);
+            throw new RabbitHelperException("Failed to bind queue: '%s'".formatted(queue), e);
         }
     }
 
@@ -328,7 +328,7 @@ public abstract class RabbitAbstract {
             channel.exchangeDelete(exchange);
             logger.debug("Exchange deleted '{}'", exchange);
         } catch (Exception e) {
-            logger.error("Failed to delete exchange: {}", exchange);
+            logger.error("Failed to delete exchange: '%s'".formatted(exchange));
             throw new RabbitHelperException(e);
         }
     }
@@ -340,7 +340,7 @@ public abstract class RabbitAbstract {
             logger.debug("Queue '{}' purged", queue);
         } catch (Exception e) {
             logger.error("Failed to purge queue '{}'", queue);
-            throw new RabbitHelperException("Failed to purge queue: " + queue, e);
+            throw new RabbitHelperException("Failed to purge queue: '%s'".formatted(queue), e);
         }
     }
 
@@ -350,7 +350,7 @@ public abstract class RabbitAbstract {
             channel.queueDelete(queue);
             logger.debug("Queue '{}' deleted", queue);
         } catch (Exception e) {
-            logger.error("Failed to delete Queue: {}", queue);
+            logger.error("Failed to delete queue: '%s'".formatted(queue));
             throw new RabbitHelperException(e);
         }
     }

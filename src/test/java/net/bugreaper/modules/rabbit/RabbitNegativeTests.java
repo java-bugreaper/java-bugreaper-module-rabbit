@@ -40,7 +40,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbit.purgeQueue(queue));
 
-        assertEquals("Failed to purge queue: "  + queue,
+        assertEquals("Failed to purge queue: 'ABSENT_QUEUE'",
                 exception.getMessage(),
                 "Exception on purge absent queue error");
     }
@@ -52,7 +52,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbitBroken.declareQueue("test"));
 
-        assertEquals("Failed to declare queue: test",
+        assertEquals("Failed to declare queue: 'test'",
                 exception.getMessage());
 
         assertEquals("RabbitMq connection error",
@@ -82,7 +82,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbit.grabMessagesFromQueue(queue));
 
-        assertEquals("Failed to interact with queue: not_exist",
+        assertEquals("Failed to interact with queue: 'not_exist'",
                 exception.getMessage(),
                 "Exception on grab message from not existing queue");
     }
@@ -101,7 +101,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbit.bindQueue(queue, exchange, "test_key"));
 
-        assertEquals("Failed to bind queue: " + queue,
+        assertEquals("Failed to bind queue: 'bind_queue_1'",
                 exception.getMessage(),
                 "Exception on grab message from empty queue");
     }
@@ -120,7 +120,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbit.getMessagesCountInQueue(queue));
 
-        assertEquals("Failed to interact with queue: deleted_queue",
+        assertEquals("Failed to interact with queue: 'deleted_queue'",
                 exception.getMessage(),
                 "Exception on get from deleted queue");
     }
@@ -133,7 +133,7 @@ class RabbitNegativeTests extends RabbitMqContainerSetup {
         Throwable exception = assertThrows(RabbitHelperException.class, () ->
                 rabbit.declareExchange(exchange, "wrong"));
 
-        assertEquals("Failed to declare exchange: wrong_exception",
+        assertEquals("Failed to declare exchange: 'wrong_exception'",
                 exception.getMessage(),
                 "Exception on declare Exchange error");
     }

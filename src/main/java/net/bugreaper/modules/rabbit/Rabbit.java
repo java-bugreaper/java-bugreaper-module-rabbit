@@ -12,7 +12,7 @@ import java.util.Map;
 
 
 /**
- * Kafka helper that provides a common API for operating with Kafka RabbitMQ
+ * RabbitMQ helper that provides a common API for operating with RabbitMQ
  *
  * <p>It is recommended to use a single instance:
  * {@code Rabbit rabbit = Rabbit.getInstance();}
@@ -42,7 +42,9 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
     private final ThreadLocal<Integer> specificAwaitMs = ThreadLocal.withInitial(() -> 0);
 
     /**
-     * @param host     RabbitMQ ip\host
+     * Creates a RabbitMQ helper with the specified connection settings.
+     *
+     * @param host     RabbitMQ host
      * @param port     RabbitMQ port
      * @param username RabbitMQ username
      * @param password RabbitMQ password
@@ -62,6 +64,8 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
      *
      * @return the shared instance of {@link Rabbit}
      * @see #Rabbit() config setup
+     *
+     * @throws IllegalArgumentException if the configuration contains invalid values
      */
     public static synchronized Rabbit getInstance() {
         if (instance == null) {
@@ -94,6 +98,8 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
      *
      * <p>Missing required keys will result in configuration errors.
      * Missing optional keys will fall back to predefined defaults.</p>
+     *
+     * @throws IllegalArgumentException if the configuration contains invalid values
      */
     public Rabbit() {
         loadFromYaml();
@@ -258,7 +264,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
     @Override
     @Step("(Rabbit) Declare queue: '{queue}'")
     public void declareQueue(String queue) {
-        declareQueueMethod(queue, false, false, false, null);
+        declareQueueMethod(queue, true, false, false, null);
     }
 
 

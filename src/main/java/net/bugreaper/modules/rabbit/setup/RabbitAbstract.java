@@ -18,7 +18,7 @@ import static net.bugreaper.core.allurereporter.AllureReporter.attachFromList;
 import static net.bugreaper.core.allurereporter.AllureReporter.attachJson;
 import static net.bugreaper.core.mappers.StringMappers.formatMilliseconds;
 import static net.bugreaper.core.mappers.StringMappers.listToString;
-import static net.bugreaper.core.utils.AwaitUtils.awaitCustom;
+import static net.bugreaper.core.utils.AwaitUtils.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
@@ -37,24 +37,34 @@ public abstract class RabbitAbstract {
     private final ConnectionFactory factory = new ConnectionFactory();
 
     /**
-     * default ms await in tests
+     * Default await timeout for tests, in milliseconds.
      */
     protected volatile int awaitMs = 2000;
 
     /**
-     * default max messages that will be consumed by grab
+     * Default await polling interval in milliseconds for tests.
+     */
+    protected volatile int awaitPollInterval = 100;
+
+    /**
+     * Default maximum number of messages consumed by a grab operation.
      */
     protected volatile int maxConsumedMessages = 10;
 
     /**
-     * default consumed and read messages will be reversed in list (newer messages will be checked first)
+     * Enables reversing consumed messages in the list so that newer messages are checked first.
      */
     protected volatile boolean reverseMessages = true;
 
     /**
-     * default max ms for consumer
+     * Default consumer timeout in milliseconds.
      */
     protected volatile int consumerTimeoutMs = 5000;
+
+    private static final String SUBJECT = "messages";
+
+    private static final String CONTAINER = "queue";
+
 
     protected RabbitAbstract(String host,
                              int port,
@@ -236,7 +246,7 @@ public abstract class RabbitAbstract {
 
     private void waitForFirstMessage(String queue, int providedAwaitMs) {
         try {
-            awaitCustom(providedAwaitMs).untilAsserted(() ->
+            awaitCustom(providedAwaitMs, awaitPollInterval).untilAsserted(() ->
                     assertNotEquals(
                             0,
                             getNumberOfMessagesInQueueMethod(queue)));
@@ -358,43 +368,15 @@ public abstract class RabbitAbstract {
     // asserts
 
     protected void seeQueueIsEmptyMethod(String queue, int providedAwaitMs) {
-        try {
-            awaitCustom(providedAwaitMs).untilAsserted(() ->
-                    assertEquals(
-                            0,
-                            getNumberOfMessagesInQueueMethod(queue),
-                            MessageFormat.format("Queue <{0}> expected to be empty but contains messages", queue)));
-        } catch (ConditionTimeoutException e) {
-            throw new AssertionError(
-                    "Expected queue '%s' to be empty, but got <%d> messages within %s"
-                            .formatted(queue, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
-        }
+        awaitIsEmpty(() -> getNumberOfMessagesInQueueMethod(queue), providedAwaitMs, awaitPollInterval, SUBJECT, CONTAINER, queue);
     }
 
     protected void seeQueueIsNotEmptyMethod(String queue, int providedAwaitMs) {
-        try {
-            awaitCustom(providedAwaitMs).untilAsserted(() ->
-                    assertNotEquals(
-                            0,
-                            getNumberOfMessagesInQueueMethod(queue)));
-        } catch (ConditionTimeoutException e) {
-            throw new AssertionError(
-                    "Expected queue '%s' to be not empty, but got no messages within %s"
-                            .formatted(queue, formatMilliseconds(providedAwaitMs)));
-        }
+        awaitIsNotEmpty(() -> getNumberOfMessagesInQueueMethod(queue), providedAwaitMs, awaitPollInterval, SUBJECT, CONTAINER, queue);
     }
 
     protected void seeQueueMessageCountIsExactlyMethod(String queue, int expectedCount, int providedAwaitMs) {
-        try {
-            awaitCustom(providedAwaitMs).untilAsserted(() ->
-                    assertEquals(
-                            expectedCount,
-                            getNumberOfMessagesInQueueMethod(queue)));
-        } catch (ConditionTimeoutException e) {
-            throw new AssertionError(
-                    "Expected EXACTLY <%d> messages in queue '%s', but got <%d> within %s"
-                            .formatted(expectedCount, queue, getNumberOfMessagesInQueueMethod(queue), formatMilliseconds(providedAwaitMs)));
-        }
+        awaitEquals(expectedCount, () -> getNumberOfMessagesInQueueMethod(queue), providedAwaitMs, awaitPollInterval, SUBJECT, CONTAINER, queue);
     }
 
 }

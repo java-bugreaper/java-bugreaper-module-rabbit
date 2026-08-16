@@ -5,6 +5,7 @@ modules:
     username: guest
     password: admin_pass
     await: 1200 # optional
+    await-poll-interval: 200 # optional
     max-consumed-messages: 15 # optional
     max-consumer-timeout: 1000 # optional
     reverse-messages: false # optional

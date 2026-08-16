@@ -118,6 +118,10 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
         if (awaitVal instanceof Number number) {
             setAwaitMs(number.intValue());
         }
+        Object awaitPollIntervalVal = YamlUtils.getValueByPath("modules.rabbit.await-poll-interval", true);
+        if (awaitPollIntervalVal instanceof Number number) {
+            this.awaitPollInterval = number.intValue();
+        }
         Object maxConsumedMessagesVal = YamlUtils.getValueByPath("modules.rabbit.max-consumed-messages", true);
         if (maxConsumedMessagesVal instanceof Number number) {
             setMaxConsumeMessages(number.intValue());
@@ -187,11 +191,12 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
                             username=%s
                             password=%s
                             awaitMs=%d
+                            awaitPollInterval=%d
                             maxConsumedMessages=%d
                             consumerTimeoutMs=%d
                             reverseMessages=%b%n""",
                 this.getClass().getSimpleName(), host, port, username, password,
-                awaitMs, maxConsumedMessages, consumerTimeoutMs, reverseMessages);
+                awaitMs, awaitPollInterval, maxConsumedMessages, consumerTimeoutMs, reverseMessages);
 
         logger.info(info);
         return info;

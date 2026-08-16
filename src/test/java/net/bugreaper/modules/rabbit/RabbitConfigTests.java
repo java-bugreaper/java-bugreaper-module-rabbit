@@ -62,6 +62,7 @@ class RabbitConfigTests extends RabbitMqContainerSetup {
                             username=guest
                             password=admin_pass
                             awaitMs=2000
+                            awaitPollInterval=100
                             maxConsumedMessages=10
                             consumerTimeoutMs=5000
                             reverseMessages=true
@@ -99,6 +100,7 @@ class RabbitConfigTests extends RabbitMqContainerSetup {
                             username=guest
                             password=admin_pass
                             awaitMs=1200
+                            awaitPollInterval=200
                             maxConsumedMessages=15
                             consumerTimeoutMs=1000
                             reverseMessages=false
@@ -123,6 +125,7 @@ class RabbitConfigTests extends RabbitMqContainerSetup {
                             username=guest
                             password=pass
                             awaitMs=2000
+                            awaitPollInterval=100
                             maxConsumedMessages=10
                             consumerTimeoutMs=5000
                             reverseMessages=true

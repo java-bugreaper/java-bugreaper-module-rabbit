@@ -34,7 +34,7 @@ public abstract class RabbitAbstract {
     protected String username;
     protected String password;
     private Connection connection;
-    private final ConnectionFactory factory = new ConnectionFactory();
+    protected final ConnectionFactory factory = new ConnectionFactory();
 
     /**
      * Default await timeout for tests, in milliseconds.
@@ -75,25 +75,33 @@ public abstract class RabbitAbstract {
         this.port = port;
         this.username = username;
         this.password = password;
-
+        buildConnectionFactory();
         Runtime.getRuntime().addShutdownHook(createShutdownHook());
     }
 
     protected RabbitAbstract() {
+
         Runtime.getRuntime().addShutdownHook(createShutdownHook());
     }
 
     Thread createShutdownHook() {
-        return new Thread(() -> {
+        return new Thread(
+                this::closeConnection,
+                "rabbit-connection-shutdown"
+        );
+    }
+
+    protected synchronized void closeConnection() {
+        if (connection != null && connection.isOpen()) {
             try {
-                if (connection != null && connection.isOpen()) {
-                    connection.close();
-                    logger.debug("Rabbit connection closed: {}", connection);
-                }
+                connection.close();
+                logger.debug("Rabbit connection closed: {}", connection);
             } catch (Exception e) {
-                logger.warn("Failed to close Rabbit connection: ", e);
+                logger.warn("Failed to close Rabbit connection", e);
+            } finally {
+                connection = null;
             }
-        }, "rabbit-connection-shutdown");
+        }
     }
 
     private Connection getConnection() {
@@ -110,16 +118,21 @@ public abstract class RabbitAbstract {
 
     private Connection connect() {
 
-        factory.setHost(host);
-        factory.setPort(port);
-        factory.setUsername(username);
-        factory.setPassword(password);
         try {
             return factory.newConnection();
         } catch (Exception e) {
             logger.error("RabbitMq connection error to: {}:{} {}/{}", host, port, username, password);
             throw new RabbitHelperConnectException("RabbitMq connection error", e);
         }
+    }
+
+    protected void buildConnectionFactory() {
+        factory.setHost(host);
+        factory.setPort(port);
+        factory.setUsername(username);
+        factory.setPassword(password);
+
+        RabbitFactoryParams.provideParam().apply(factory);
     }
 
     // CONSUMER

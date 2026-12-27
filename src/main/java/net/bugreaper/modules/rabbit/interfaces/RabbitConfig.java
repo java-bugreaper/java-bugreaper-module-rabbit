@@ -72,4 +72,11 @@ public interface RabbitConfig {
      * @return String with summary
      */
     String getConfigSummary();
+
+    /**
+     * Returns and logs (at INFO level) the current RabbitMq connection parameters.
+     *
+     * @return String with RabbitMq connection parameters
+     */
+    String getConnectionParameters();
 }

@@ -1,5 +1,6 @@
 package net.bugreaper.modules.rabbit;
 
+import com.rabbitmq.client.ConnectionFactory;
 import net.bugreaper.core.assertable.AssertableStringList;
 import net.bugreaper.core.config.YamlUtils;
 import net.bugreaper.modules.rabbit.interfaces.RabbitAsserts;
@@ -7,8 +8,12 @@ import net.bugreaper.modules.rabbit.interfaces.RabbitConfig;
 import net.bugreaper.modules.rabbit.interfaces.RabbitInt;
 import net.bugreaper.modules.rabbit.setup.RabbitAbstract;
 import io.qameta.allure.Step;
+import net.bugreaper.modules.rabbit.setup.RabbitFactoryParams;
 
 import java.util.Map;
+import java.util.function.Consumer;
+
+import static net.bugreaper.core.config.ConfigurationReader.formatConfiguration;
 
 
 /**
@@ -58,12 +63,46 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
     }
 
     /**
-     * Returns the instance of {@link Rabbit} with config builder {@link #Rabbit()}.
+     * Returns the shared instance of {@link RabbitFactoryParams}
+     * for configuring additional {@link ConnectionFactory} parameters.
+     * <p>
+     * Parameters must be configured before calling {@link #getInstance()}
+     * to ensure they are applied during {@link Rabbit} initialization.
+     *
+     * @return the shared instance of {@link RabbitFactoryParams}
+     *
+     * @see RabbitFactoryParams#configure(Consumer)
+     * @see #getInstance()
+     */
+    public static RabbitFactoryParams provideParam() {
+        return RabbitFactoryParams.provideParam();
+    }
+
+    /**
+     * Returns the instance of {@link Rabbit} with config builder
+     * {@link #Rabbit()}.
+     * <p>
+     * Additional {@link ConnectionFactory} parameters can be provided
+     * using {@link #provideParam()} before initializing the instance.
+     * <p>
+     * Example:
+     * <pre>{@code
+     * // optional
+     * Rabbit rabbit = Rabbit.provideParam()
+     *         .configure(factory -> factory.setAutomaticRecoveryEnabled(true))
+     *         .configure(factory -> factory.setRequestedHeartbeat(10))
+     *         .getInstance();
+     *
+     * // basic
+     * Rabbit rabbit = Rabbit.getInstance();
+     * }</pre>
      * <p>
      * This implementation is thread-safe using method-level synchronization.
      *
      * @return the shared instance of {@link Rabbit}
+     *
      * @see #Rabbit() config setup
+     * @see #provideParam() additional ConnectionFactory configuration
      *
      * @throws IllegalArgumentException if the configuration contains invalid values
      */
@@ -73,6 +112,26 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
         }
 
         return instance;
+    }
+
+    /**
+     * Resets the shared instance of {@link Rabbit}.
+     * <p>
+     * This method closes the existing RabbitMQ connection, if present,
+     * and clears the shared instance.
+     * <p>
+     * Previously configured {@link ConnectionFactory} parameters are also
+     * reset using {@link RabbitFactoryParams#reset()}.
+     * <p>
+     * This implementation is thread-safe using method-level synchronization.
+     */
+    public static synchronized void resetInstance() {
+        if (instance != null) {
+            // close existing connection if needed
+            instance = null;
+        }
+
+        RabbitFactoryParams.provideParam().reset();
     }
 
     /**
@@ -103,6 +162,7 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
      */
     public Rabbit() {
         loadFromYaml();
+        buildConnectionFactory();
     }
 
     private void loadFromYaml() {
@@ -201,6 +261,17 @@ public class Rabbit extends RabbitAbstract implements RabbitInt, RabbitAsserts, 
         logger.info(info);
         return info;
     }
+
+    @Override
+    public String getConnectionParameters() {
+
+        String clientInfo = "%nRabbitMQ Connection parameters:%n%s".formatted(formatConfiguration(factory));
+
+        logger.info(clientInfo);
+        return clientInfo;
+    }
+
+    // interactions & asserts
 
 
     @Override
